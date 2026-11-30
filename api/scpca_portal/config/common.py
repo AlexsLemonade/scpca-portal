@@ -11,9 +11,9 @@ BASE_DIR = Path(__file__).parent.parent
 
 
 class Common(Configuration):
-    """Base settings shared by every environment (local, test and cloud deploys).
+    """Base settings shared by every environment (Local, Test and Cloud).
 
-    Environment-specific config classes inherit from this one and override only
+    Each environment's config class inherits from this one and overrides only
     what differs for that environment.
     """
 

@@ -9,10 +9,11 @@ from scpca_portal.strtobool import strtobool
 
 
 class Cloud(Common):
-    """Base settings shared by all cloud deploys (production, staging, dev).
+    """Settings for all cloud deploys (production, staging and dev stacks).
 
-    Not used directly: each deploy has its own config class that inherits from
-    this one and overrides only what differs for that environment.
+    Every deploy runs this same config. What differs between deploys, such as
+    the database, buckets and Batch resources, comes from environment variables
+    set by Terraform.
     """
 
     SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
