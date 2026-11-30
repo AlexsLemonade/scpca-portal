@@ -15,7 +15,7 @@ locals {
     environment = [
       {
         name  = "DJANGO_CONFIGURATION"
-        value = var.django_configuration
+        value = "Cloud"
       },
       {
         name  = "DJANGO_DEBUG"

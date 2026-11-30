@@ -67,7 +67,6 @@ resource "aws_instance" "api_server_1" {
       api_environment = templatefile(
         "api-configuration/environment.tpl",
         {
-          django_configuration                  = local.django_configuration
           django_secret_key                     = var.django_secret_key
           database_host                         = aws_db_instance.postgres_db.address
           database_port                         = aws_db_instance.postgres_db.port
