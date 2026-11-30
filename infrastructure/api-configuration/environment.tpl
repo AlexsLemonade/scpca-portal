@@ -1,5 +1,5 @@
 PORT=8081
-DJANGO_CONFIGURATION=${django_configuration}
+DJANGO_CONFIGURATION=Cloud
 DJANGO_DEBUG=False
 DJANGO_SECRET_KEY=${django_secret_key}
 DATABASE_HOST=${database_host}
