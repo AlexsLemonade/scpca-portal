@@ -21,4 +21,4 @@ class Dimension(TimestampedModel):
     value = models.TextField()
 
     def __str__(self) -> str:
-        return f"Event Dimension {self.name} - {self.value}"
+        return f"Event Dimension {self.key} - {self.value}"
