@@ -12,9 +12,8 @@ class Event(TimestampedModel):
 
     resource_type = models.TextField()
     resource_id = models.TextField()
-    name = models.TextField()
 
     dimensions = models.ManyToManyField(Dimension, related_name="events")
 
     def __str__(self) -> str:
-        return f"Event {self.id} - {self.name} for {self.resource_type}"
+        return f"Event {self.id} for {self.resource_type}"
