@@ -16,12 +16,11 @@ class Event(TimestampedModel):
 
     resource_type = models.TextField()
     resource_id = models.TextField()
-    name = models.TextField()
 
     dimensions = models.ManyToManyField(Dimension, related_name="events")
 
     def __str__(self) -> str:
-        return f"Event {self.id} - {self.name} for {self.resource_type}"
+        return f"Event {self.id} for {self.resource_type}"
 
     @classmethod
     def create_event(cls, instance: models.Model, req: dict) -> Self:
@@ -39,9 +38,7 @@ class Event(TimestampedModel):
 
         # Create event and dimensions atomically
         with transaction.atomic():
-            event = cls.objects.create(
-                resource_type=resource_type, resource_id=instance.id, name=event_name
-            )
+            event = cls.objects.create(resource_type=resource_type, resource_id=instance.id)
 
             dimensions = Dimension.create_dimensions(instance, req)
 
