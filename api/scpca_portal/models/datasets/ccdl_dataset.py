@@ -186,3 +186,18 @@ class CCDLDataset(DatasetABC):
             return Project.objects.none()
 
         return super().cite_seq_projects
+
+    def get_event_dimensions(self) -> dict[str, str]:
+        """
+        Returns the tracked model-attribute dimensions for event analytics.
+        """
+        project_id = self.ccdl_project_id
+
+        return {
+            "project_id": project_id,
+            "format": self.format,
+            "is_merged": self.ccdl_is_merged,
+            "has_publications": (
+                Project.objects.filter(scpca_id=project_id, publications__isnull=False).exists()
+            ),
+        }
