@@ -31,6 +31,6 @@ class Event(TimestampedModel):
             instance_dimensions = Dimension.from_instance(instance)
             request_dimensions = Dimension.from_request(request)
 
-            event.dimensions.set(instance_dimensions | request_dimensions)
+            event.dimensions.set([*instance_dimensions, *request_dimensions])
 
         return event

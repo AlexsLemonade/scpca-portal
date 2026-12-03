@@ -52,14 +52,14 @@ class Dimension(TimestampedModel):
     def from_request(cls, request: HttpRequest, prefix: str = "ScPCA-") -> list[Self]:
         """
         Extracts the tracked headers from the request and returns them as dimensions.
-        Transforms the headers by removing the prefix and converts them into lowercase.
+        Transforms the header keys by removing the prefix and converts them into snake_case.
         """
         lower_prefix = prefix.lower()
         tracked_headers = []
 
         for header, value in request.headers.items():
             lower_header = header.lower()
-            if lower_header().startswith(lower_prefix):
+            if lower_header.startswith(lower_prefix):
                 key = lower_header[len(lower_prefix) :].replace("-", "_")
                 tracked_headers.append((key, value))
 
