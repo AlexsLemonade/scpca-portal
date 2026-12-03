@@ -56,7 +56,9 @@ def _remove_listed_directories(listed_objects: List[Dict]) -> List[Dict]:
 # TODO: list_bucket_objects and list_files_by_suffix should be combined.
 # See linked comment below for details on how to accomplish this:
 # https://github.com/AlexsLemonade/scpca-portal/pull/1554#issuecomment-3482924420
-def list_bucket_objects(bucket: str, *, excluded_key_substrings: List[str] = []) -> List[Dict]:
+def list_bucket_objects(
+    bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME, *, excluded_key_substrings: List[str] = []
+) -> List[Dict]:
     """
     Queries the aws s3api for all of a bucket's objects
     and returns a list of dictionaries with properties of contained objects.
@@ -194,7 +196,7 @@ def download_files(original_files: QuerySet[OriginalFile]) -> bool:
     return True
 
 
-def delete_output_file(key: str, bucket_name: str) -> bool:
+def delete_output_file(key: str, bucket_name: str = settings.AWS_S3_OUTPUT_BUCKET_NAME) -> bool:
     """Delete file a remote file hosted on s3."""
     try:
         aws_s3.delete_object(Bucket=bucket_name, Key=key)
@@ -208,7 +210,7 @@ def delete_output_file(key: str, bucket_name: str) -> bool:
     return True
 
 
-def upload_output_file(key: str, bucket_name: str) -> bool:
+def upload_output_file(key: str, bucket_name: str = settings.AWS_S3_OUTPUT_BUCKET_NAME) -> bool:
     """Upload a computed file to S3 using the AWS CLI tool."""
 
     local_path = settings.OUTPUT_DATA_PATH / key
@@ -225,7 +227,9 @@ def upload_output_file(key: str, bucket_name: str) -> bool:
     return True
 
 
-def tag_output_file(key: str, bucket_name: str, tags: Dict[str, str]) -> bool:
+def tag_output_file(
+    key: str, tags: Dict[str, str], bucket_name: str = settings.AWS_S3_OUTPUT_BUCKET_NAME
+) -> bool:
     """Apply tags to the output file for S3 Lifecycle Policy Rule."""
 
     if not tags:
@@ -244,7 +248,9 @@ def tag_output_file(key: str, bucket_name: str, tags: Dict[str, str]) -> bool:
     return True
 
 
-def generate_pre_signed_link(filename: str, key: str, bucket_name: str) -> str:
+def generate_pre_signed_link(
+    filename: str, key: str, bucket_name: str = settings.AWS_S3_OUTPUT_BUCKET_NAME
+) -> str:
     return aws_s3.generate_presigned_url(
         ClientMethod="get_object",
         Params={

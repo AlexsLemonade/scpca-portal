@@ -110,7 +110,7 @@ class DatasetJobProcessor(JobProcessorABC):
         if not tags:
             return
 
-        if not s3.tag_output_file(key, bucket_name, tags):
+        if not s3.tag_output_file(key, tags, bucket_name=bucket_name):
             raise S3TaggingError(key, bucket_name, tags)
 
     def clean_up_local_computed_file(self) -> None:
