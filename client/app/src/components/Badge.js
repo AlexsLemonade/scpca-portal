@@ -18,7 +18,7 @@ export const Badge = ({ badge, label, className, children }) => {
   const BadgeSVG = badges[badge]
   return (
     <Box direction="row" align="center" className={className}>
-      <Box width="24px">
+      <Box width="24px" flex={false}>
         <BadgeSVG role="presentation" aria-hidden="true" focusable="false" />
       </Box>
       <Paragraph margin={{ left: 'small' }}>{label}</Paragraph>

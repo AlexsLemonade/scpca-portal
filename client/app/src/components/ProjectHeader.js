@@ -73,7 +73,11 @@ export const ProjectHeader = ({ project, linked = false }) => {
           </Box>
         </Box>
       </Box>
-      <Grid columns={responsive('1', '1/3')} gap={responsive('medium')}>
+      <Grid
+        columns={responsive('1', '1/3')}
+        gap={responsive('medium')}
+        align="center"
+      >
         <Badge
           badge="Samples"
           label={`${project.downloadable_sample_count} Downloadable Samples`}
@@ -87,13 +91,12 @@ export const ProjectHeader = ({ project, linked = false }) => {
           />
         </Box>
         <Box align={responsive('start', 'end')}>
-          {[project.technologies].map((technology) => (
-            <Badge
-              key={technology}
-              badge="Kit"
-              label={getReadable(technology)}
-            />
-          ))}
+          <Badge
+            badge="Kit"
+            label={project.technologies
+              .map((technology) => getReadable(technology))
+              .join(', ')}
+          />
         </Box>
       </Grid>
 
