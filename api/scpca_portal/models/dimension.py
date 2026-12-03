@@ -1,6 +1,7 @@
 from typing import Self
 
 from django.db import models
+from django.http import HttpRequest
 
 from scpca_portal.models.base import TimestampedModel
 
@@ -26,30 +27,40 @@ class Dimension(TimestampedModel):
         return f"Event Dimension {self.key} - {self.value}"
 
     @classmethod
-    def create_dimensions(cls, instance: models.Model, req: dict) -> list[Self]:
-        event_dimensions = cls.get_req_dimensions(req) | instance.get_event_dimensions()
+    def get_or_create_from_data(
+        cls, tracked_data: tuple[tuple[str, str | bool], ...]
+    ) -> list[Self]:
         dimensions = []
 
-        for key, value in event_dimensions.items():
+        for key, value in tracked_data:
             dimension, _ = cls.objects.get_or_create(key=key, value=value)
             dimensions.append(dimension)
 
         return dimensions
 
-    @staticmethod
-    def get_req_dimensions(req: dict, prefixes: list[str] = ["ScPCA-Dimension-"]) -> dict[str, str]:
+    @classmethod
+    def from_instance(cls, instance: models.Model) -> list[Self]:
         """
-        Performs a case-insensitive comparison to extract tracked dimensions from
-        the request headers and returns them as a dict.
+        Extracts the tracked model attributes from the instance and
+        returns them as dimensions.
         """
-        lowercase_prefixes = [prefix.lower() for prefix in prefixes]
-        dimensions = {}
+        tracked_attributes = instance.get_analytic_attributes()
 
-        for header, value in req.headers.items():
-            lowercase_header = header.lower()
-            for prefix in lowercase_prefixes:
-                if lowercase_header.startswith(prefix):
-                    key = lowercase_header[len(prefix) :].replace("-", "_")
-                    dimensions[key] = value
+        return cls.get_or_create_from_data(tracked_attributes)
 
-        return dimensions
+    @classmethod
+    def from_request(cls, request: HttpRequest, prefix: str = "ScPCA-") -> list[Self]:
+        """
+        Extracts the tracked headers from the request and returns them as dimensions.
+        Transforms the headers by removing the prefix and converts them into lowercase.
+        """
+        lower_prefix = prefix.lower()
+        tracked_headers = []
+
+        for header, value in request.headers.items():
+            lower_header = header.lower()
+            if lower_header().startswith(lower_prefix):
+                key = lower_header[len(lower_prefix) :].replace("-", "_")
+                tracked_headers.append((key, value))
+
+        return cls.get_or_create_from_data(tuple(tracked_headers))
