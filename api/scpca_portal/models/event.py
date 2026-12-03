@@ -1,11 +1,10 @@
 from typing import Self
 
 from django.db import models, transaction
+from django.http import HttpRequest
 
 from scpca_portal.models import Dimension
 from scpca_portal.models.base import TimestampedModel
-
-EVENTS_BY_RESOURCE = {"CCDLDataset": ["DOWNLOAD"]}
 
 
 class Event(TimestampedModel):
@@ -23,25 +22,15 @@ class Event(TimestampedModel):
         return f"Event {self.id} for {self.resource_type}"
 
     @classmethod
-    def create_event(cls, instance: models.Model, req: dict) -> Self:
-        # Make sure the resource type is supported
-        resource_type = type(instance).__name__
-
-        if resource_type not in EVENTS_BY_RESOURCE:
-            raise ValueError(f"Unsupported resource type: {resource_type}")
-
-        # Make sure the event is supported for the resource type
-        event_name = req.headers.get("ScPCA-Event-Name")
-
-        if event_name not in EVENTS_BY_RESOURCE[resource_type]:
-            raise ValueError(f"{event_name} is not supported for {resource_type}")
-
-        # Create event and dimensions atomically
+    def create_event(cls, instance: models.Model, request: HttpRequest) -> Self:
         with transaction.atomic():
-            event = cls.objects.create(resource_type=resource_type, resource_id=instance.id)
+            event = cls.objects.create(
+                resource_type=type(instance).__name__, resource_id=instance.id
+            )
 
-            dimensions = Dimension.create_dimensions(instance, req)
+            instance_dimensions = Dimension.from_instance(instance)
+            request_dimensions = Dimension.from_request(request)
 
-            event.dimensions.set(dimensions)  # Establish M2M
+            event.dimensions.set(instance_dimensions | request_dimensions)
 
         return event
