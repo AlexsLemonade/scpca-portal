@@ -1,5 +1,3 @@
-from django.conf import settings
-
 from scpca_portal.enums import FileFormats, Modalities
 
 # This project contains GEM-X Flex libraries with compound IDs in the format SCPCLXXXXXX-SCPCSXXXXXX
@@ -32,7 +30,6 @@ class Project_SCPCP999994:
         "multiplexed_sample_count": 0,
         "organisms": ["Homo sapiens"],
         "pi_name": "scpca",
-        "s3_input_bucket": settings.AWS_S3_INPUT_BUCKET_NAME,
         "sample_count": 2,
         "scpca_id": SCPCA_ID,
         "seq_units": ["nucleus-FFPE"],

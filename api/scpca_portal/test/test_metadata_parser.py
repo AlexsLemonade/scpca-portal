@@ -1,6 +1,5 @@
 from typing import Set
 
-from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -11,7 +10,7 @@ from scpca_portal.test.factories import ProjectFactory
 class TestMetadataParser(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("sync_original_files", bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
+        call_command("sync_original_files")
 
     def assertTransformedKeys(self, expected_keys: Set, actual_keys: Set):
         """

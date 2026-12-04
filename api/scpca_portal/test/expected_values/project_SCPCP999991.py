@@ -1,5 +1,3 @@
-from django.conf import settings
-
 from scpca_portal.enums import FileFormats, Modalities
 
 
@@ -33,7 +31,6 @@ class Project_SCPCP999991:
         "organisms": ["Homo sapiens"],
         "original_file_paths": [],
         "pi_name": "scpca",
-        "s3_input_bucket": settings.AWS_S3_INPUT_BUCKET_NAME,
         "sample_count": 3,
         "scpca_id": SCPCA_ID,
         "seq_units": ["cell", "nucleus"],

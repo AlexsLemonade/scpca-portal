@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Iterable, List, Tuple
+from typing import Dict, Iterable, List
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
@@ -68,13 +68,13 @@ class OriginalFile(TimestampedModel):
         return f"Original File {self.s3_key} from Project {self.project_id} ({self.size_in_bytes}B)"
 
     @classmethod
-    def get_from_dict(cls, file_object: Dict, bucket: str, sync_timestamp: datetime) -> Self:
+    def get_from_dict(cls, file_object: Dict, sync_timestamp: datetime) -> Self:
         s3_key_info = utils.InputBucketS3KeyInfo(Path(file_object["s3_key"]))
         modalities = s3_key_info.modalities
         formats = s3_key_info.formats
 
         original_file = cls(
-            s3_bucket=bucket,
+            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
             s3_key=file_object["s3_key"],
             size_in_bytes=file_object["size_in_bytes"],
             hash=file_object["hash"],
@@ -118,22 +118,20 @@ class OriginalFile(TimestampedModel):
 
     @classmethod
     def bulk_create_from_dicts(
-        cls, file_objects: List[Dict], bucket: str, sync_timestamp: datetime
+        cls, file_objects: List[Dict], sync_timestamp: datetime
     ) -> List[Self]:
         original_files = []
         for file_object in file_objects:
             if not OriginalFile.objects.filter(
-                s3_bucket=bucket, s3_key=file_object["s3_key"]
+                s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME, s3_key=file_object["s3_key"]
             ).exists():
-                original_files.append(
-                    OriginalFile.get_from_dict(file_object, bucket, sync_timestamp)
-                )
+                original_files.append(OriginalFile.get_from_dict(file_object, sync_timestamp))
 
         return OriginalFile.objects.bulk_create(original_files)
 
     @classmethod
     def bulk_update_from_dicts(
-        cls, file_objects: List[Dict], bucket: str, sync_timestamp: datetime
+        cls, file_objects: List[Dict], sync_timestamp: datetime
     ) -> List[Self]:
         # all existing files must have their timestamps updated, at the minimum
         existing_original_files = []
@@ -143,7 +141,7 @@ class OriginalFile(TimestampedModel):
 
         for file_object in file_objects:
             if original_instance := OriginalFile.objects.filter(
-                s3_bucket=bucket, s3_key=file_object["s3_key"]
+                s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME, s3_key=file_object["s3_key"]
             ).first():
                 if original_instance.hash != file_object["hash"]:
                     original_instance.hash = file_object["hash"]
@@ -167,17 +165,15 @@ class OriginalFile(TimestampedModel):
 
     @staticmethod
     def purge_deleted_files(
-        bucket: str, sync_timestamp: datetime, allow_bucket_wipe: bool = False
+        sync_timestamp: datetime, allow_bucket_wipe: bool = False
     ) -> List[Self]:
         """Purge all files that no longer exist on s3."""
+        all_bucket_files = OriginalFile.objects.filter(s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
         # if the last_bucket_sync timestamp wasn't updated,
         # then the file has been deleted from s3, which must be reflected in the db.
-        deletable_files = OriginalFile.objects.filter(s3_bucket=bucket).exclude(
-            bucket_sync_at=sync_timestamp
-        )
+        deletable_files = all_bucket_files.exclude(bucket_sync_at=sync_timestamp)
         deletable_file_list = list(deletable_files)
 
-        all_bucket_files = OriginalFile.objects.filter(s3_bucket=bucket)
         # if allow_bucket_wipe flag is not passed, do not allow all bucket files to be wiped
         if set(all_bucket_files) == set(deletable_files) and not allow_bucket_wipe:
             return []
@@ -229,57 +225,50 @@ class OriginalFile(TimestampedModel):
         return settings.INPUT_DATA_PATH / self.s3_key_path
 
     @staticmethod
-    def get_bucket_paths(original_files: QuerySet[Self]) -> Dict[Tuple, List[Path]]:
+    def get_download_paths(original_files: QuerySet[Self]) -> Dict[Path, List[Path]]:
         """
-        Collect and return files for download according to their bucket names and download dirs.
+        Collect and return files for download according to their download dirs.
         """
-        bucket_paths = defaultdict(list)
+        download_paths = defaultdict(list)
         for original_file in original_files:
             # if a file doesn't exist locally, then it should be downloaded
             if not original_file.s3_key_path.exists():
-                bucket_paths[(original_file.s3_bucket_path, original_file.download_dir)].append(
-                    original_file.download_path
-                )
+                download_paths[original_file.download_dir].append(original_file.download_path)
 
-        return bucket_paths
+        return download_paths
 
     @classmethod
-    def get_input_projects_metadata_file(
-        cls, *, bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME
-    ) -> Self:
+    def get_input_projects_metadata_file(cls) -> Self:
         return OriginalFile.objects.filter(
-            is_metadata=True, project_id=None, s3_bucket=bucket
+            is_metadata=True, project_id=None, s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME
         ).first()
 
     @classmethod
-    def get_input_samples_metadata_file(
-        cls, project_id: str, *, bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME
-    ) -> Self:
+    def get_input_samples_metadata_file(cls, project_id: str) -> Self:
         return OriginalFile.objects.filter(
             is_metadata=True,
             is_bulk=False,
             project_id=project_id,
             sample_ids=[],
             library_id=None,
-            s3_bucket=bucket,
+            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
         ).first()
 
     @classmethod
-    def get_input_library_metadata_files(
-        cls, project_id: str, *, bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME
-    ) -> Iterable[Self]:
+    def get_input_library_metadata_files(cls, project_id: str) -> Iterable[Self]:
         return OriginalFile.objects.filter(
             is_metadata=True,
             project_id=project_id,
             library_id__isnull=False,
             s3_key__endswith="_metadata.json",  # Exclude other .csv, .json files
-            s3_bucket=bucket,
+            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
         )
 
     @classmethod
-    def get_input_project_bulk_metadata_file(
-        cls, project_id, *, bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME
-    ) -> Self:
+    def get_input_project_bulk_metadata_file(cls, project_id) -> Self:
         return OriginalFile.objects.filter(
-            is_metadata=True, is_bulk=True, project_id=project_id, s3_bucket=bucket
+            is_metadata=True,
+            is_bulk=True,
+            project_id=project_id,
+            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
         ).first()

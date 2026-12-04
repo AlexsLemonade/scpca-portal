@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from scpca_portal import notifications, s3, utils
 from scpca_portal.config.logging import get_and_configure_logger
 from scpca_portal.enums import JobStates
@@ -98,20 +100,22 @@ class DatasetJobProcessor(JobProcessorABC):
 
     def upload_new_computed_file(self) -> None:
         key = self.job.dataset.computed_file.s3_key
-        bucket_name = self.job.dataset.computed_file.s3_bucket
-        if not s3.upload_output_file(key, bucket_name):
-            raise S3UploadError(key, bucket_name)
+        if not s3.upload_output_file(key):
+            # TODO: should we refactor S3 errors to not accept bucket,
+            # but to just grab it from the config input bucket value?
+            raise S3UploadError(key, settings.AWS_S3_OUTPUT_BUCKET_NAME)
 
     def tag_new_computed_file(self) -> None:
         key = self.job.dataset.computed_file.s3_key
-        bucket_name = self.job.dataset.computed_file.s3_bucket
         tags = self.job.dataset.s3_upload_tags
 
         if not tags:
             return
 
-        if not s3.tag_output_file(key, bucket_name, tags):
-            raise S3TaggingError(key, bucket_name, tags)
+        if not s3.tag_output_file(key, tags):
+            # TODO: should we refactor S3 errors to not accept bucket,
+            # but to just grab it from the config input bucket value?
+            raise S3TaggingError(key, settings.AWS_S3_OUTPUT_BUCKET_NAME, tags)
 
     def clean_up_local_computed_file(self) -> None:
         self.job.dataset.computed_file.clean_up_local_computed_file()

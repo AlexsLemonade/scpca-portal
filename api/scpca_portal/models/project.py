@@ -2,7 +2,6 @@ import csv
 from collections import Counter
 from typing import Dict, List, Set
 
-from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import Count, Q, QuerySet
@@ -52,7 +51,6 @@ class Project(CommonDataAttributes, TimestampedModel):
     multiplexed_sample_count = models.IntegerField(default=0)
     organisms = ArrayField(models.TextField(), default=list)
     pi_name = models.TextField()
-    s3_input_bucket = models.TextField(default=settings.AWS_S3_INPUT_BUCKET_NAME)
     sample_count = models.IntegerField(default=0)
     scpca_id = models.TextField(unique=True)
     seq_units = ArrayField(models.TextField(), default=list)
