@@ -68,13 +68,13 @@ class OriginalFile(TimestampedModel):
         return f"Original File {self.s3_key} from Project {self.project_id} ({self.size_in_bytes}B)"
 
     @classmethod
-    def get_from_dict(cls, file_object: Dict, bucket: str, sync_timestamp: datetime) -> Self:
+    def get_from_dict(cls, file_object: Dict, sync_timestamp: datetime) -> Self:
         s3_key_info = utils.InputBucketS3KeyInfo(Path(file_object["s3_key"]))
         modalities = s3_key_info.modalities
         formats = s3_key_info.formats
 
         original_file = cls(
-            s3_bucket=bucket,
+            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
             s3_key=file_object["s3_key"],
             size_in_bytes=file_object["size_in_bytes"],
             hash=file_object["hash"],
@@ -118,22 +118,20 @@ class OriginalFile(TimestampedModel):
 
     @classmethod
     def bulk_create_from_dicts(
-        cls, file_objects: List[Dict], bucket: str, sync_timestamp: datetime
+        cls, file_objects: List[Dict], sync_timestamp: datetime
     ) -> List[Self]:
         original_files = []
         for file_object in file_objects:
             if not OriginalFile.objects.filter(
-                s3_bucket=bucket, s3_key=file_object["s3_key"]
+                s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME, s3_key=file_object["s3_key"]
             ).exists():
-                original_files.append(
-                    OriginalFile.get_from_dict(file_object, bucket, sync_timestamp)
-                )
+                original_files.append(OriginalFile.get_from_dict(file_object, sync_timestamp))
 
         return OriginalFile.objects.bulk_create(original_files)
 
     @classmethod
     def bulk_update_from_dicts(
-        cls, file_objects: List[Dict], bucket: str, sync_timestamp: datetime
+        cls, file_objects: List[Dict], sync_timestamp: datetime
     ) -> List[Self]:
         # all existing files must have their timestamps updated, at the minimum
         existing_original_files = []
@@ -143,7 +141,7 @@ class OriginalFile(TimestampedModel):
 
         for file_object in file_objects:
             if original_instance := OriginalFile.objects.filter(
-                s3_bucket=bucket, s3_key=file_object["s3_key"]
+                s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME, s3_key=file_object["s3_key"]
             ).first():
                 if original_instance.hash != file_object["hash"]:
                     original_instance.hash = file_object["hash"]
@@ -167,17 +165,15 @@ class OriginalFile(TimestampedModel):
 
     @staticmethod
     def purge_deleted_files(
-        bucket: str, sync_timestamp: datetime, allow_bucket_wipe: bool = False
+        sync_timestamp: datetime, allow_bucket_wipe: bool = False
     ) -> List[Self]:
         """Purge all files that no longer exist on s3."""
+        all_bucket_files = OriginalFile.objects.filter(s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
         # if the last_bucket_sync timestamp wasn't updated,
         # then the file has been deleted from s3, which must be reflected in the db.
-        deletable_files = OriginalFile.objects.filter(s3_bucket=bucket).exclude(
-            bucket_sync_at=sync_timestamp
-        )
+        deletable_files = all_bucket_files.exclude(bucket_sync_at=sync_timestamp)
         deletable_file_list = list(deletable_files)
 
-        all_bucket_files = OriginalFile.objects.filter(s3_bucket=bucket)
         # if allow_bucket_wipe flag is not passed, do not allow all bucket files to be wiped
         if set(all_bucket_files) == set(deletable_files) and not allow_bucket_wipe:
             return []

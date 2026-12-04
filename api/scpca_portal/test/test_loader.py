@@ -16,7 +16,7 @@ from scpca_portal.test import expected_values as test_data
 
 class TestLoader(TransactionTestCase):
     def setUp(self):
-        call_command("sync_original_files", bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
+        call_command("sync_original_files")
 
         # When passing a project_id to load_projects_metadata, a list of one item is returned
         # This lambda creates a shorthand to access the single returned project_metadata

@@ -29,7 +29,7 @@ class TestReadmeFileContents(TestCase):
     @classmethod
     def setUpTestData(cls):
         bucket = settings.AWS_S3_INPUT_BUCKET_NAME
-        call_command("sync_original_files", bucket=bucket)
+        call_command("sync_original_files")
 
         loader.download_projects_metadata()
         project_ids = metadata_parser.get_projects_metadata_ids()

@@ -10,7 +10,7 @@ from scpca_portal import s3
 class TestS3(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("sync_original_files", bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
+        call_command("sync_original_files")
 
     def setUp(self):
         self.default_bucket = "input-bucket"
