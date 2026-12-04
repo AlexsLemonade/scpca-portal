@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Iterable, List, Tuple
+from typing import Dict, Iterable, List
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
@@ -225,19 +225,17 @@ class OriginalFile(TimestampedModel):
         return settings.INPUT_DATA_PATH / self.s3_key_path
 
     @staticmethod
-    def get_bucket_paths(original_files: QuerySet[Self]) -> Dict[Tuple, List[Path]]:
+    def get_download_paths(original_files: QuerySet[Self]) -> Dict[Path, List[Path]]:
         """
-        Collect and return files for download according to their bucket names and download dirs.
+        Collect and return files for download according to their download dirs.
         """
-        bucket_paths = defaultdict(list)
+        download_paths = defaultdict(list)
         for original_file in original_files:
             # if a file doesn't exist locally, then it should be downloaded
             if not original_file.s3_key_path.exists():
-                bucket_paths[(original_file.s3_bucket_path, original_file.download_dir)].append(
-                    original_file.download_path
-                )
+                download_paths[original_file.download_dir].append(original_file.download_path)
 
-        return bucket_paths
+        return download_paths
 
     @classmethod
     def get_input_projects_metadata_file(cls) -> Self:

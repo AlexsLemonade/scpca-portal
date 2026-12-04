@@ -172,19 +172,19 @@ def download_files(original_files: QuerySet[OriginalFile]) -> bool:
     # This causes a tremendous slowdown when trying to sync a long list of specific files.
     # In order to overcome this we should sync once
     # per project folder's immediate child subdirectory or file.
-    for bucket_path, download_paths in OriginalFile.get_bucket_paths(original_files).items():
-        bucket_name, download_dir = bucket_path
+    bucket_path = Path(settings.AWS_S3_INPUT_BUCKET_NAME)
+    for download_dir, download_paths in OriginalFile.get_download_paths(original_files).items():
         command_parts = [
             "aws",
             "s3",
             "sync",
-            f"s3://{bucket_name / download_dir}",
+            f"s3://{bucket_path / download_dir}",
             settings.INPUT_DATA_PATH / download_dir,
         ]
         command_parts.append("--exclude=*")
         command_parts.extend([f"--include={download_path}" for download_path in download_paths])
 
-        if "public-test" in str(bucket_name):
+        if "public-test" in str(bucket_path):
             command_parts.append("--no-sign-request")
 
         try:
