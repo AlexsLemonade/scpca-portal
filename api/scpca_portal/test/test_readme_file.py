@@ -32,7 +32,7 @@ class TestReadmeFileContents(TestCase):
         call_command("sync_original_files", bucket=bucket)
 
         loader.download_projects_metadata()
-        project_ids = metadata_parser.get_projects_metadata_ids(bucket=bucket)
+        project_ids = metadata_parser.get_projects_metadata_ids()
 
         loader.download_projects_related_metadata(project_ids)
         for project_metadata in metadata_parser.load_projects_metadata(project_ids):
