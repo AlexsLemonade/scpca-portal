@@ -86,16 +86,14 @@ For end-to-end example scripts that demonstrate querying, authenticating, and do
 > Without `--sso`, `sportal` proceeds without credentials and AWS calls will fail.
 
 ### Syncing the OriginalFile Table
-Before data can be processed, the `OriginalFile` table must be populated and synced via the `sync-original-files` command. This command builds a local representation of all objects available in the default (or passed) s3 input bucket, and is considered the single source of truth for input files throughout the codebase.
+Before data can be processed, the `OriginalFile` table must be populated and synced via the `sync-original-files` command. This command builds a local representation of all objects available in the s3 input bucket (`AWS_S3_INPUT_BUCKET_NAME`, set by the config for the environment calling the command), and is considered the single source of truth for input files throughout the codebase.
 
 Syncing is carried out as follows:
 ```bash
 sportal api:manage sync_original_files
 ```
 
-By default the `sync_original_files` command uses the default bucket defined in the config file associated with the environment calling the command. This can be overriden by passing the `--bucket bucket-name` flag to sync the files of an alternative bucket.
-
-In the rare case where all files have been deleted from the requested bucket, the `--allow-bucket-wipe` flag must be explicitly passed in order for all bucket files in the OriginalFile table to be wiped.
+In the rare case where all files have been deleted from the input bucket, the `--allow-bucket-wipe` flag must be explicitly passed in order for all bucket files in the OriginalFile table to be wiped.
 
 
 ### The Pipeline and its Workflows
