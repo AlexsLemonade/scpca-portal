@@ -1,5 +1,3 @@
-from django.conf import settings
-
 from scpca_portal.enums import FileFormats, Modalities
 
 
@@ -40,7 +38,6 @@ class Project_SCPCP999990:
             "SCPCP999990/merged/SCPCP999990_merged_rna.h5ad",
         ],
         "pi_name": "scpca",
-        "s3_input_bucket": settings.AWS_S3_INPUT_BUCKET_NAME,
         "sample_count": 4,
         "scpca_id": SCPCA_ID,
         "seq_units": ["cell", "spot"],
