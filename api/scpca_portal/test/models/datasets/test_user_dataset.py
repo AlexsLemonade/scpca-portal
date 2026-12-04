@@ -1,6 +1,5 @@
 from unittest.mock import patch
 
-from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -13,7 +12,6 @@ from scpca_portal.test.factories import LeafComputedFileFactory, UserDatasetFact
 class TestUserDataset(TestCase):
     @classmethod
     def setUpTestData(cls):
-        bucket = settings.AWS_S3_INPUT_BUCKET_NAME
         call_command("sync_original_files")
 
         loader.download_projects_metadata()
@@ -24,7 +22,6 @@ class TestUserDataset(TestCase):
             loader.create_project(
                 project_metadata,
                 submitter_whitelist={"scpca"},
-                input_bucket_name=bucket,
                 reload_existing=True,
             )
 

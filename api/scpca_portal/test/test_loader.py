@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Set
 from zipfile import ZipFile
 
-from django.conf import settings
 from django.core.management import call_command
 from django.test import TransactionTestCase
 
@@ -30,7 +29,6 @@ class TestLoader(TransactionTestCase):
         self.create_project = partial(
             loader.create_project,
             submitter_whitelist={"scpca"},
-            input_bucket_name=settings.AWS_S3_INPUT_BUCKET_NAME,
             reload_existing=True,
         )
 

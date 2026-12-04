@@ -43,7 +43,6 @@ class TestComputedFile(TestCase):
 class TestGetFile(TestCase):
     @classmethod
     def setUpTestData(cls):
-        bucket = settings.AWS_S3_INPUT_BUCKET_NAME
         call_command("sync_original_files")
 
         loader.download_projects_metadata()
@@ -54,7 +53,6 @@ class TestGetFile(TestCase):
             loader.create_project(
                 project_metadata,
                 submitter_whitelist={"scpca"},
-                input_bucket_name=bucket,
                 reload_existing=True,
             )
 
