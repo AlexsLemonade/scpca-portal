@@ -111,7 +111,7 @@ sportal api:manage create_ccdl_datasets
 ```
 
 ### Load Metadata Configuration Options
-Calling `sportal api:manage load_metadata` will populate your local database by pulling metadata from the `scpca-portal-input` bucket.
+Calling `sportal api:manage load_metadata` will populate your local database by pulling metadata from the configured input bucket (`AWS_S3_INPUT_BUCKET_NAME`).
 
 By default the command will only look for new projects.
 If you would like to reimport existing projects you can run:
@@ -130,12 +130,6 @@ If you would like to update a specific project, use the `--scpca-project-id` fla
 
 ```
 sportal api:manage load_metadata --scpca-project-id SCPCP000001
-```
-
-The default input bucket for local development is `scpca-portal-input`. To pass a custom input bucket the `--input-bucket-name` flag can be passed, as illustrated below:
-
-```
-sportal api:manage load_metadata --input-bucket-name custom-input-bucket
 ```
 
 The `--clean-up-input-data` flag can help you control the projects input data size. If the flag is set, the input data cleanup process will be run for each project right after its processing is over.
