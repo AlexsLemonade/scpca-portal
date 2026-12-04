@@ -190,30 +190,28 @@ class CCDLDataset(DatasetABC):
     # EVENT ANALYTICS LOGIC
     @property
     def has_publications(self) -> bool:
-        if not self.ccdl_project_id:
-            return False
+        projects = Project.objects.filter(publications__isnull=False)
 
-        return Project.objects.filter(
-            scpca_id=self.ccdl_project_id, publications__isnull=False
-        ).exists()
+        if self.ccdl_project_id:
+            projects.filter(scpca_id=self.ccdl_project_id)
+        else:
+            # Check against all projects in data for portal-wide datasets
+            projects.filter(scpca_id__in=self.data.keys())
+
+        return projects.exists()
 
     def get_analytic_attributes(self) -> tuple[tuple[str, str | bool], ...]:
         """
         Returns the tracked model attributes used for event analytic dimensions.
-        Excludes project-related attributes for datasets with no project ID to
-        keep dimension table clean.
+        Excludes project_id for datasets with no project ID to keep dimension records clean.
         """
         tracked_attributes = [
             ("format", self.format),
             ("is_merged", self.ccdl_is_merged),
+            ("has_publications", self.has_publications),
         ]
 
         if project_id := self.ccdl_project_id:
-            tracked_attributes.extend(
-                [
-                    ("project_id", project_id),
-                    ("has_publications", self.has_publications),
-                ]
-            )
+            tracked_attributes.append(("project_id", project_id))
 
         return tuple(tracked_attributes)
