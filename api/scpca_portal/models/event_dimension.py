@@ -26,6 +26,18 @@ class EventDimension(TimestampedModel):
     def __str__(self) -> str:
         return f"Event Dimension {self.key} - {self.value}"
 
+    @staticmethod
+    def get_normalized_value(value: str | bool) -> str:
+        """
+        Normalize the header value by:
+        - Converting a boolean into a lowercasing boolean string.
+        - Trimming any leading or trailing whitespace.
+        """
+        if isinstance(value, bool):
+            return str(value).lower()
+
+        return value.strip()
+
     @classmethod
     def get_or_create_from_data(cls, tracked_data: list[tuple[str, str | bool]]) -> list[Self]:
         if not tracked_data:
@@ -34,7 +46,7 @@ class EventDimension(TimestampedModel):
         dimensions = []
 
         for key, value in tracked_data:
-            dimension, _ = cls.objects.get_or_create(key=key, value=value)
+            dimension, _ = cls.objects.get_or_create(key=key, value=cls.get_normalized_value(value))
             dimensions.append(dimension)
 
         return dimensions
