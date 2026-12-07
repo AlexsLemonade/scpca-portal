@@ -151,14 +151,15 @@ const Project = ({ project, ccdlDatasets }) => {
                       value:
                         project.contacts.length > 0
                           ? project.contacts.map((contact, i) => (
-                              <Text key={contact}>
-                                {i ? ', ' : ''}
+                              <Box
+                                key={contact.email}
+                                margin={{ top: i ? 'small' : 'none' }}
+                              >
                                 <Link
-                                  key={contact.name}
                                   label={`${contact.name} <${contact.email}>`}
                                   href={`mailto:${contact.email}`}
                                 />
-                              </Text>
+                              </Box>
                             ))
                           : ''
                     },

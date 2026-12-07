@@ -6,9 +6,9 @@ from django.http import HttpRequest
 from scpca_portal.models.base import TimestampedModel
 
 
-class Dimension(TimestampedModel):
+class EventDimension(TimestampedModel):
     class Meta:
-        db_table = "dimensions"
+        db_table = "event_dimensions"
         get_latest_by = "updated_at"
         ordering = ["updated_at"]
 
