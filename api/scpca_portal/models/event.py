@@ -28,9 +28,10 @@ class Event(TimestampedModel):
                 resource_type=type(instance).__name__, resource_id=instance.id
             )
 
-            instance_dimensions = Dimension.from_instance(instance)
-            request_dimensions = Dimension.from_request(request)
+            instance_dimensions = EventDimension.from_instance(instance)
+            request_dimensions = EventDimension.from_request(request)
 
-            event.dimensions.set([*instance_dimensions, *request_dimensions])
+            if all_dimensions := [*instance_dimensions, *request_dimensions]:
+                event.dimensions.set(all_dimensions)
 
         return event

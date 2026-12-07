@@ -187,7 +187,6 @@ class CCDLDataset(DatasetABC):
 
         return super().cite_seq_projects
 
-    # EVENT ANALYTICS LOGIC
     @property
     def has_publications(self) -> bool:
         projects = Project.objects.filter(publications__isnull=False)
@@ -200,9 +199,10 @@ class CCDLDataset(DatasetABC):
 
         return projects.exists()
 
-    def get_analytic_attributes(self) -> tuple[tuple[str, str | bool], ...]:
+    @property
+    def tracked_attributes(self) -> list[tuple[str, str | bool]]:
         """
-        Returns the tracked model attributes used for event analytic dimensions.
+        Returns the model attributes tracked as event dimensions.
         Excludes project_id for datasets with no project ID to keep dimension records clean.
         """
         tracked_attributes = [
@@ -214,4 +214,4 @@ class CCDLDataset(DatasetABC):
         if project_id := self.ccdl_project_id:
             tracked_attributes.append(("project_id", project_id))
 
-        return tuple(tracked_attributes)
+        return tracked_attributes
