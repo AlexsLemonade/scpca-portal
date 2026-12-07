@@ -41,6 +41,7 @@ SUBMITTER_WHITELIST = {
     "soragni",
     "pushel",
     "wernig_zorc",
+    "bailey_cillo",
 }
 
 # Modalities default sort order

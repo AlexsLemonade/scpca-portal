@@ -6,9 +6,9 @@ from django.http import HttpRequest
 from scpca_portal.models.base import TimestampedModel
 
 
-class Dimension(TimestampedModel):
+class EventDimension(TimestampedModel):
     class Meta:
-        db_table = "dimensions"
+        db_table = "event_dimensions"
         get_latest_by = "updated_at"
         ordering = ["updated_at"]
 
@@ -27,9 +27,10 @@ class Dimension(TimestampedModel):
         return f"Event Dimension {self.key} - {self.value}"
 
     @classmethod
-    def get_or_create_from_data(
-        cls, tracked_data: tuple[tuple[str, str | bool], ...]
-    ) -> list[Self]:
+    def get_or_create_from_data(cls, tracked_data: list[tuple[str, str | bool]]) -> list[Self]:
+        if not tracked_data:
+            return []
+
         dimensions = []
 
         for key, value in tracked_data:
@@ -44,7 +45,8 @@ class Dimension(TimestampedModel):
         Extracts the tracked model attributes from the instance and
         returns them as dimensions.
         """
-        tracked_attributes = instance.get_analytic_attributes()
+        if not (tracked_attributes := getattr(instance, "tracked_attributes", None)):
+            return []
 
         return cls.get_or_create_from_data(tracked_attributes)
 
@@ -52,7 +54,7 @@ class Dimension(TimestampedModel):
     def from_request(cls, request: HttpRequest, prefix: str = "ScPCA-") -> list[Self]:
         """
         Extracts the tracked headers from the request and returns them as dimensions.
-        Transforms the header keys by removing the prefix and converts them into snake_case.
+        Transforms the header keys into PascalCase without the prefix.
         """
         lower_prefix = prefix.lower()
         tracked_headers = []
@@ -60,7 +62,10 @@ class Dimension(TimestampedModel):
         for header, value in request.headers.items():
             lower_header = header.lower()
             if lower_header.startswith(lower_prefix):
-                key = lower_header[len(lower_prefix) :].replace("-", "_")
+                key = lower_header.removeprefix(lower_prefix).title().replace("-", "")
                 tracked_headers.append((key, value))
 
-        return cls.get_or_create_from_data(tuple(tracked_headers))
+        if not tracked_headers:
+            return []
+
+        return cls.get_or_create_from_data(tracked_headers)

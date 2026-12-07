@@ -3,8 +3,8 @@ from typing import Self
 from django.db import models, transaction
 from django.http import HttpRequest
 
-from scpca_portal.models import Dimension
 from scpca_portal.models.base import TimestampedModel
+from scpca_portal.models.event_dimension import EventDimension
 
 
 class Event(TimestampedModel):
@@ -16,7 +16,7 @@ class Event(TimestampedModel):
     resource_type = models.TextField()
     resource_id = models.TextField()
 
-    dimensions = models.ManyToManyField(Dimension, related_name="events")
+    dimensions = models.ManyToManyField(EventDimension, related_name="events")
 
     def __str__(self) -> str:
         return f"Event {self.id} for {self.resource_type}"
@@ -28,9 +28,10 @@ class Event(TimestampedModel):
                 resource_type=type(instance).__name__, resource_id=instance.id
             )
 
-            instance_dimensions = Dimension.from_instance(instance)
-            request_dimensions = Dimension.from_request(request)
+            instance_dimensions = EventDimension.from_instance(instance)
+            request_dimensions = EventDimension.from_request(request)
 
-            event.dimensions.set([*instance_dimensions, *request_dimensions])
+            if all_dimensions := [*instance_dimensions, *request_dimensions]:
+                event.dimensions.set(all_dimensions)
 
         return event
