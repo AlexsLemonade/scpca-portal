@@ -1,19 +1,11 @@
 from django.conf import settings
 from django.db import migrations
 
-from scpca_portal.config import DJANGO_CONFIGURATION
-
 # The shared input bucket every environment read from before the move to per-deploy buckets
 OLD_INPUT_BUCKET = "scpca-portal-input"
 
-# Local and test databases are not tied to any deploy's input bucket, so leave them alone
-SKIPPED_CONFIGURATIONS = ("Local", "Test")
-
 
 def update_input_bucket(apps, from_bucket: str, to_bucket: str) -> None:
-    if DJANGO_CONFIGURATION in SKIPPED_CONFIGURATIONS or from_bucket == to_bucket:
-        return
-
     OriginalFile = apps.get_model("scpca_portal", "OriginalFile")
     Project = apps.get_model("scpca_portal", "Project")
 
