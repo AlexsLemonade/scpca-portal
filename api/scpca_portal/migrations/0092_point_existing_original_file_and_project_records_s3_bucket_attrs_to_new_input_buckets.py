@@ -26,7 +26,7 @@ def reverse_input_bucket(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("scpca_portal", "0090_alter_project_additional_processing"),
+        ("scpca_portal", "0091_eventdimension_event"),
     ]
 
     operations = [
