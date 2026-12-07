@@ -27,6 +27,13 @@ class EventDimension(TimestampedModel):
         return f"Event Dimension {self.key} - {self.value}"
 
     @staticmethod
+    def get_normalized_key(key: str) -> str:
+        """
+        Normalizes the provided key to PascalCase.
+        """
+        return key.title().replace("-", "")
+
+    @staticmethod
     def get_normalized_value(value: str | bool) -> str:
         """
         Normalize the header value by:
@@ -46,7 +53,9 @@ class EventDimension(TimestampedModel):
         dimensions = []
 
         for key, value in tracked_data:
-            dimension, _ = cls.objects.get_or_create(key=key, value=cls.get_normalized_value(value))
+            dimension, _ = cls.objects.get_or_create(
+                key=cls.get_normalized_key(key), value=cls.get_normalized_value(value)
+            )
             dimensions.append(dimension)
 
         return dimensions
@@ -65,8 +74,7 @@ class EventDimension(TimestampedModel):
     @classmethod
     def from_request(cls, request: HttpRequest, prefix: str = "ScPCA-") -> list[Self]:
         """
-        Extracts the tracked headers from the request and returns them as dimensions.
-        Transforms the header keys into PascalCase without the prefix.
+        Extracts the tracked headers from the request without prefix and returns them as dimensions.
         """
         lower_prefix = prefix.lower()
         tracked_headers = []
@@ -74,8 +82,7 @@ class EventDimension(TimestampedModel):
         for header, value in request.headers.items():
             lower_header = header.lower()
             if lower_header.startswith(lower_prefix):
-                key = lower_header.removeprefix(lower_prefix).title().replace("-", "")
-                tracked_headers.append((key, value))
+                tracked_headers.append((lower_header.removeprefix(lower_prefix), value))
 
         if not tracked_headers:
             return []
