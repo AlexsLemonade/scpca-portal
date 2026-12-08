@@ -2,7 +2,6 @@ from argparse import ArgumentParser
 from datetime import datetime
 from typing import List
 
-from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils.timezone import make_aware
 
@@ -19,8 +18,7 @@ class Command(BaseCommand):
     """
 
     def add_arguments(self, parser: ArgumentParser) -> None:
-        parser.add_argument("--bucket", type=str, default=settings.AWS_S3_INPUT_BUCKET_NAME)
-        # if all files have been wiped in passed s3 bucket, deletion in db must be manually enabled
+        # if all files have been wiped in the input bucket, deletion in db must be manually enabled
         # this is mainly for testing purposes
         parser.add_argument("--allow-bucket-wipe", type=bool, default=False)
 
@@ -46,25 +44,25 @@ class Command(BaseCommand):
             f"Deleted Files:\n{self.get_indented_files(deleted_files)}"
         )
 
-    def sync_original_files(self, bucket: str, allow_bucket_wipe: bool, **kwargs) -> None:
+    def sync_original_files(self, allow_bucket_wipe: bool, **kwargs) -> None:
         logger.info("Initiating listing of bucket objects...")
 
         locked_project_ids = lockfile.get_locked_project_ids()
         Project.lock_projects(locked_project_ids)
 
-        bucket_objects = s3.list_bucket_objects(bucket, excluded_key_substrings=locked_project_ids)
+        bucket_objects = s3.list_bucket_objects(excluded_key_substrings=locked_project_ids)
 
         logger.info("Syncing database...")
         sync_timestamp = make_aware(datetime.now())
 
         logger.info("Updating modified existing OriginalFiles.")
-        updated_files = OriginalFile.bulk_update_from_dicts(bucket_objects, bucket, sync_timestamp)
+        updated_files = OriginalFile.bulk_update_from_dicts(bucket_objects, sync_timestamp)
 
         logger.info("Inserting new OriginalFiles.")
-        created_files = OriginalFile.bulk_create_from_dicts(bucket_objects, bucket, sync_timestamp)
+        created_files = OriginalFile.bulk_create_from_dicts(bucket_objects, sync_timestamp)
 
         logger.info("Purging OriginalFiles that were deleted from s3.")
-        deleted_files = OriginalFile.purge_deleted_files(bucket, sync_timestamp, allow_bucket_wipe)
+        deleted_files = OriginalFile.purge_deleted_files(sync_timestamp, allow_bucket_wipe)
 
         logger.info("Database syncing complete!")
 

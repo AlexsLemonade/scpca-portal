@@ -25,9 +25,6 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument(
-            "--input-bucket-name", type=str, default=settings.AWS_S3_INPUT_BUCKET_NAME
-        )
-        parser.add_argument(
             "--clean-up-input-data",
             action=BooleanOptionalAction,
             default=settings.CLEAN_UP_DATA,
@@ -64,7 +61,6 @@ class Command(BaseCommand):
 
     def load_metadata(
         self,
-        input_bucket_name: str,
         clean_up_input_data: bool,
         reload_existing: bool,
         reload_locked: bool,
@@ -105,7 +101,7 @@ class Command(BaseCommand):
             # validate that a project can be added to the db,
             # then creates it, all its samples and libraries, and all other relations
             if project := loader.create_project(
-                project_metadata, submitter_whitelist, input_bucket_name, reload_existing
+                project_metadata, submitter_whitelist, reload_existing
             ):
                 if clean_up_input_data:
                     logger.info(f"Cleaning up '{project}' input files")

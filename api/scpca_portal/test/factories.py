@@ -38,7 +38,7 @@ class LeafComputedFileFactory(factory.django.DjangoModelFactory):
         model = "scpca_portal.ComputedFile"
         skip_postgeneration_save = True
 
-    s3_bucket = "scpca-portal-local"
+    s3_bucket = factory.LazyFunction(lambda: settings.AWS_S3_OUTPUT_BUCKET_NAME)
     s3_key = "SCPCR000126/filtered.rds"
     workflow_version = "1.0.0"
     size_in_bytes = 100
