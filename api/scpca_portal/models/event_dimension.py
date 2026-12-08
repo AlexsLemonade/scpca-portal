@@ -31,12 +31,12 @@ class EventDimension(TimestampedModel):
         """
         Normalizes the provided key to PascalCase.
         """
-        return key.title().replace("-", "")
+        return key.replace("-", "_").title().replace("_", "")
 
     @staticmethod
     def get_normalized_value(value: str | bool) -> str:
         """
-        Normalize the header value by:
+        Normalizes the header value by:
         - Converting a boolean into a lowercasing boolean string.
         - Trimming any leading or trailing whitespace.
         """
