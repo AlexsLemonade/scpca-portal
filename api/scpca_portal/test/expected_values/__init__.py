@@ -38,6 +38,7 @@ from scpca_portal.test.expected_values.ccdl_dataset_spatial_spatial_spaceranger 
 from scpca_portal.test.expected_values.ccdl_dataset_spatial_spatial_spaceranger_SCPCP999990 import (
     CCDLDatasetSpatialSpatialSpacerangerSCPCP999990,
 )
+from scpca_portal.test.expected_values.event_ccdl_dataset import Event as EventCCDLDataset
 from scpca_portal.test.expected_values.project_SCPCP999990 import Project_SCPCP999990
 from scpca_portal.test.expected_values.project_SCPCP999991 import Project_SCPCP999991
 from scpca_portal.test.expected_values.project_SCPCP999992 import Project_SCPCP999992
