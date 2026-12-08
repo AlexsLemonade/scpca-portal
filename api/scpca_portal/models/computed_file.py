@@ -232,7 +232,7 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
 
     def get_dataset_download_url(self, download_filename: str) -> str | None:
         """Return the presigned url on the associated dataset according to the passed filename."""
-        if not (self.s3_bucket and self.s3_key):
+        if not self.s3_key:
             return None
 
         return s3.generate_pre_signed_link(download_filename, self.s3_key)
@@ -245,9 +245,9 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
         return f"{key_path.stem}_{date}{key_path.suffix}"
 
     @property
-    def download_url(self) -> str:
+    def download_url(self) -> str | None:
         """A temporary URL from which the file can be downloaded."""
-        if self.s3_bucket and self.s3_key:
+        if self.s3_key:
             return s3.generate_pre_signed_link(self.download_filename, self.s3_key)
 
     @property
