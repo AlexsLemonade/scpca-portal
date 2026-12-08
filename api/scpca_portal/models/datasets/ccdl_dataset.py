@@ -207,6 +207,7 @@ class CCDLDataset(DatasetABC):
         """
         tracked_attributes = [
             ("format", self.format),
+            ("ccdl_name", self.ccdl_name),
             ("is_merged", self.ccdl_is_merged),
             ("is_portal_wide", self.ccdl_project_id is None),
             ("has_publications", self.has_publications),
