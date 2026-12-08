@@ -122,9 +122,7 @@ class OriginalFile(TimestampedModel):
     ) -> List[Self]:
         original_files = []
         for file_object in file_objects:
-            if not OriginalFile.objects.filter(
-                s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME, s3_key=file_object["s3_key"]
-            ).exists():
+            if not OriginalFile.objects.filter(s3_key=file_object["s3_key"]).exists():
                 original_files.append(OriginalFile.get_from_dict(file_object, sync_timestamp))
 
         return OriginalFile.objects.bulk_create(original_files)
@@ -141,7 +139,7 @@ class OriginalFile(TimestampedModel):
 
         for file_object in file_objects:
             if original_instance := OriginalFile.objects.filter(
-                s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME, s3_key=file_object["s3_key"]
+                s3_key=file_object["s3_key"]
             ).first():
                 if original_instance.hash != file_object["hash"]:
                     original_instance.hash = file_object["hash"]
@@ -168,7 +166,7 @@ class OriginalFile(TimestampedModel):
         sync_timestamp: datetime, allow_bucket_wipe: bool = False
     ) -> List[Self]:
         """Purge all files that no longer exist on s3."""
-        all_bucket_files = OriginalFile.objects.filter(s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
+        all_bucket_files = OriginalFile.objects.all()
         # if the last_bucket_sync timestamp wasn't updated,
         # then the file has been deleted from s3, which must be reflected in the db.
         deletable_files = all_bucket_files.exclude(bucket_sync_at=sync_timestamp)
@@ -239,9 +237,7 @@ class OriginalFile(TimestampedModel):
 
     @classmethod
     def get_input_projects_metadata_file(cls) -> Self:
-        return OriginalFile.objects.filter(
-            is_metadata=True, project_id=None, s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME
-        ).first()
+        return OriginalFile.objects.filter(is_metadata=True, project_id=None).first()
 
     @classmethod
     def get_input_samples_metadata_file(cls, project_id: str) -> Self:
@@ -251,7 +247,6 @@ class OriginalFile(TimestampedModel):
             project_id=project_id,
             sample_ids=[],
             library_id=None,
-            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
         ).first()
 
     @classmethod
@@ -261,7 +256,6 @@ class OriginalFile(TimestampedModel):
             project_id=project_id,
             library_id__isnull=False,
             s3_key__endswith="_metadata.json",  # Exclude other .csv, .json files
-            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
         )
 
     @classmethod
@@ -270,5 +264,4 @@ class OriginalFile(TimestampedModel):
             is_metadata=True,
             is_bulk=True,
             project_id=project_id,
-            s3_bucket=settings.AWS_S3_INPUT_BUCKET_NAME,
         ).first()
