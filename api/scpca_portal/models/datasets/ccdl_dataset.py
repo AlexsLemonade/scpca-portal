@@ -200,12 +200,12 @@ class CCDLDataset(DatasetABC):
         return projects.exists()
 
     @property
-    def tracked_attributes(self) -> list[tuple[str, str | bool]]:
+    def dimension_pairs(self) -> list[tuple[str, str | bool]]:
         """
-        Returns the model-related attributes tracked as event dimensions.
+        Returns the model-related key-value pairs tracked as event dimensions.
         Excludes project_id for datasets with no project ID to keep dimension records clean.
         """
-        tracked_attributes = [
+        pairs = [
             ("format", self.format),
             ("ccdl_name", self.ccdl_name),
             ("is_merged", self.ccdl_is_merged),
@@ -214,6 +214,6 @@ class CCDLDataset(DatasetABC):
         ]
 
         if project_id := self.ccdl_project_id:
-            tracked_attributes.append(("project_id", project_id))
+            pairs.append(("project_id", project_id))
 
-        return tracked_attributes
+        return pairs
