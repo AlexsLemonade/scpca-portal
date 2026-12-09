@@ -39,13 +39,17 @@ class EventDimension(TimestampedModel):
         return value.strip()
 
     @classmethod
-    def get_or_create_from_data(cls, tracked_data: list[tuple[str, str | bool]]) -> list[Self]:
-        if not tracked_data:
+    def get_or_create_from_data(cls, dimension_pairs: list[tuple[str, str | bool]]) -> list[Self]:
+        """
+        Get existing dimension instances or create new ones from the given dimension pairs.
+        """
+
+        if not dimension_pairs:
             return []
 
         dimensions = []
 
-        for key, value in tracked_data:
+        for key, value in dimension_pairs:
             dimension, _ = cls.objects.get_or_create(key=key, value=cls.get_normalized_value(value))
             dimensions.append(dimension)
 
