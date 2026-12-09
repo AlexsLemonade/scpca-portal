@@ -27,13 +27,6 @@ class EventDimension(TimestampedModel):
         return f"Event Dimension {self.key} - {self.value}"
 
     @staticmethod
-    def get_normalized_key(key: str) -> str:
-        """
-        Normalizes the provided key to PascalCase.
-        """
-        return key.replace("-", "_").title().replace("_", "")
-
-    @staticmethod
     def get_normalized_value(value: str | bool) -> str:
         """
         Normalizes the header value by:
@@ -53,9 +46,7 @@ class EventDimension(TimestampedModel):
         dimensions = []
 
         for key, value in tracked_data:
-            dimension, _ = cls.objects.get_or_create(
-                key=cls.get_normalized_key(key), value=cls.get_normalized_value(value)
-            )
+            dimension, _ = cls.objects.get_or_create(key=key, value=cls.get_normalized_value(value))
             dimensions.append(dimension)
 
         return dimensions
@@ -63,28 +54,27 @@ class EventDimension(TimestampedModel):
     @classmethod
     def from_instance(cls, instance: models.Model) -> list[Self]:
         """
-        Extracts the tracked model attributes from the instance and
-        returns them as dimensions.
+        Extracts the resource-related dimension pairs from the instance and
+        returns them as dimension instances.
         """
-        if not (tracked_attributes := getattr(instance, "tracked_attributes", None)):
+        if not (dimension_pairs := getattr(instance, "dimension_pairs", None)):
             return []
 
-        return cls.get_or_create_from_data(tracked_attributes)
+        return cls.get_or_create_from_data(dimension_pairs)
 
     @classmethod
-    def from_request(cls, request: HttpRequest, prefix: str = "ScPCA-") -> list[Self]:
+    def from_request(cls, request: HttpRequest, prefix: str = "HTTP_SCPCA_") -> list[Self]:
         """
-        Extracts the tracked headers from the request without prefix and returns them as dimensions.
+        Extracts the client-related dimension pairs from the request META,
+        converts them to lowercase, and returns them as dimension instances.
         """
-        lower_prefix = prefix.lower()
-        tracked_headers = []
+        pairs = []
 
-        for header, value in request.headers.items():
-            lower_header = header.lower()
-            if lower_header.startswith(lower_prefix):
-                tracked_headers.append((lower_header.removeprefix(lower_prefix), value))
+        for key, value in request.META.items():
+            if key.startswith(prefix):
+                pairs.append((key.lower(), value))
 
-        if not tracked_headers:
+        if not pairs:
             return []
 
-        return cls.get_or_create_from_data(tracked_headers)
+        return cls.get_or_create_from_data(pairs)
