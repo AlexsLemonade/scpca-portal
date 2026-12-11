@@ -6,6 +6,8 @@ from django.http import HttpRequest
 from scpca_portal.models.base import TimestampedModel
 from scpca_portal.models.event_dimension import EventDimension
 
+# Event instances are immutable after creation.
+
 
 class Event(TimestampedModel):
     class Meta:
