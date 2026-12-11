@@ -4,6 +4,7 @@ from django.test import RequestFactory, TestCase
 
 from scpca_portal import loader, metadata_parser
 from scpca_portal.models import CCDLDataset, Event
+from scpca_portal.models.event_dimension import EventDimension
 from scpca_portal.test import expected_values as test_data
 
 # Resource CCDLDataset tests covers:
@@ -34,12 +35,26 @@ class TestEvent(TestCase):
         self.factory = RequestFactory()
 
     def get_request(
-        self, dataset_id: str, *, endpoint: str, headers: dict = {"ScPCA-Dimension": "Dimension"}
+        self, dataset_id: str, *, endpoint: str, headers: dict = {"scpca-key": "value"}
     ):
         """
         A helper method to create a HTTP request object.
         """
         return self.factory.get(f"{endpoint}{dataset_id}/", headers={**headers})
+
+    def test_get_dimension_pairs(self):
+        dimension_pairs = [
+            ("key_one", True),
+            ("key_two", 10),
+            ("key_three", "ABC"),
+            ("key_four", None),
+        ]
+
+        dimensions = EventDimension.get_or_create_from_data(dimension_pairs)
+        event = Event.objects.create(resource_type="ResourceName", resource_id="123")
+        event.dimensions.set(dimensions)
+
+        self.assertEqual(event.get_dimension_pairs(), dimension_pairs)
 
     def test_create_event_ccdl_dataset_single_cell_experiment_project(self):
         dataset_data = test_data.CCDLDatasetSingleCellSingleCellExperimentSCPCP999990
@@ -49,21 +64,18 @@ class TestEvent(TestCase):
         request = self.get_request(dataset.id, endpoint="/ccdl-datasets/")
         event = Event.create_event(dataset, request)
 
-        expected_resource_type = "CCDLDataset"
-        self.assertEqual(event.resource_type, expected_resource_type)
-        self.assertEqual(event.resource_id, dataset.id)
-        # Verify all dimension key-value pairs
-        expected_dimensions = {
+        expected_dimensions = [
             ("format", dataset_data.VALUES["format"]),
             ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
-            ("is_merged", "false"),
-            ("is_portal_wide", "false"),
-            ("project_id", dataset_data.VALUES["ccdl_project_id"]),
-            ("has_publications", "true"),
-            ("http_scpca_dimension", "Dimension"),
-        }
-        actual_dimensions = set(event.dimensions.values_list("key", "value"))
-        self.assertEqual(actual_dimensions, expected_dimensions)
+            ("ccdl_is_merged", dataset_data.VALUES["ccdl_is_merged"]),
+            ("ccdl_project_id", dataset_data.VALUES["ccdl_project_id"]),
+            ("has_publications", dataset.has_publications),
+            ("http_scpca_key", "value"),
+        ]
+
+        self.assertEqual(event.resource_type, "CCDLDataset")
+        self.assertEqual(event.resource_id, dataset.id)
+        self.assertEqual(event.dimensions.as_pairs(), expected_dimensions)
 
     def test_create_event_ccdl_dataset_ann_data_project_merged(self):
         dataset_data = test_data.CCDLDatasetSingleCellAnndataMergedSCPCP999990
@@ -73,21 +85,18 @@ class TestEvent(TestCase):
         request = self.get_request(dataset.id, endpoint="/ccdl-datasets/")
         event = Event.create_event(dataset, request)
 
-        expected_resource_type = "CCDLDataset"
-        self.assertEqual(event.resource_type, expected_resource_type)
-        self.assertEqual(event.resource_id, dataset.id)
-        # Verify all dimension key-value pairs
-        expected_dimensions = {
+        expected_dimensions = [
             ("format", dataset_data.VALUES["format"]),
             ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
-            ("is_merged", "true"),
-            ("is_portal_wide", "false"),
-            ("project_id", dataset_data.VALUES["ccdl_project_id"]),
-            ("has_publications", "true"),
-            ("http_scpca_dimension", "Dimension"),
-        }
-        actual_dimensions = set(event.dimensions.values_list("key", "value"))
-        self.assertEqual(actual_dimensions, expected_dimensions)
+            ("ccdl_is_merged", dataset_data.VALUES["ccdl_is_merged"]),
+            ("ccdl_project_id", dataset_data.VALUES["ccdl_project_id"]),
+            ("has_publications", dataset.has_publications),
+            ("http_scpca_key", "value"),
+        ]
+
+        self.assertEqual(event.resource_type, "CCDLDataset")
+        self.assertEqual(event.resource_id, dataset.id)
+        self.assertEqual(event.dimensions.as_pairs(), expected_dimensions)
 
     def test_create_event_ccdl_dataset_all_metadata_portal_wide(self):
         dataset_data = test_data.CCDLDatasetAllMetadata
@@ -97,17 +106,15 @@ class TestEvent(TestCase):
         request = self.get_request(dataset.id, endpoint="/ccdl-datasets/")
         event = Event.create_event(dataset, request)
 
-        expected_resource_type = "CCDLDataset"
-        self.assertEqual(event.resource_type, expected_resource_type)
-        self.assertEqual(event.resource_id, dataset.id)
-        # Verify all dimension key-value
-        expected_dimensions = {
+        expected_dimensions = [
             ("format", dataset_data.VALUES["format"]),
             ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
-            ("is_merged", "false"),
-            ("is_portal_wide", "true"),
-            ("has_publications", "true"),
-            ("http_scpca_dimension", "Dimension"),
-        }
-        actual_dimensions = set(event.dimensions.values_list("key", "value"))
-        self.assertEqual(actual_dimensions, expected_dimensions)
+            ("ccdl_is_merged", dataset_data.VALUES["ccdl_is_merged"]),
+            ("ccdl_project_id", dataset_data.VALUES["ccdl_project_id"]),
+            ("has_publications", dataset.has_publications),
+            ("http_scpca_key", "value"),
+        ]
+
+        self.assertEqual(event.resource_type, "CCDLDataset")
+        self.assertEqual(event.resource_id, dataset.id)
+        self.assertEqual(event.dimensions.as_pairs(), expected_dimensions)
