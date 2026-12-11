@@ -192,28 +192,23 @@ class CCDLDataset(DatasetABC):
         projects = Project.objects.filter(publications__isnull=False)
 
         if self.ccdl_project_id:
-            projects.filter(scpca_id=self.ccdl_project_id)
+            projects = projects.filter(scpca_id=self.ccdl_project_id)
         else:
             # Check against all projects in data for portal-wide datasets
-            projects.filter(scpca_id__in=self.data.keys())
+            projects = projects.filter(scpca_id__in=self.data.keys())
 
         return projects.exists()
 
     @property
-    def dimension_pairs(self) -> list[tuple[str, str | bool]]:
+    def dimension_pairs(self) -> list[tuple[str, bool | int | str | None]]:
         """
-        Returns the model-related key-value pairs tracked as event dimensions.
-        Excludes project_id for datasets with no project ID to keep dimension records clean.
+        Returns the model attribute key-value pairs tracked as event dimensions.
+        Project ID is used to distinguish project vs portal-wide datasets.
         """
-        pairs = [
+        return [
             ("format", self.format),
             ("ccdl_name", self.ccdl_name),
-            ("is_merged", self.ccdl_is_merged),
-            ("is_portal_wide", self.ccdl_project_id is None),
+            ("ccdl_is_merged", self.ccdl_is_merged),
+            ("ccdl_project_id", self.ccdl_project_id),
             ("has_publications", self.has_publications),
         ]
-
-        if project_id := self.ccdl_project_id:
-            pairs.append(("project_id", project_id))
-
-        return pairs
