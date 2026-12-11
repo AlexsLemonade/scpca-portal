@@ -192,10 +192,10 @@ class CCDLDataset(DatasetABC):
         projects = Project.objects.filter(publications__isnull=False)
 
         if self.ccdl_project_id:
-            projects.filter(scpca_id=self.ccdl_project_id)
+            projects = projects.filter(scpca_id=self.ccdl_project_id)
         else:
             # Check against all projects in data for portal-wide datasets
-            projects.filter(scpca_id__in=self.data.keys())
+            projects = projects.filter(scpca_id__in=self.data.keys())
 
         return projects.exists()
 
