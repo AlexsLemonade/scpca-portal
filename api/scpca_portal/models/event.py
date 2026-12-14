@@ -2,6 +2,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Self
 
 from django.db import models, transaction
+from django.db.models import Count, Window
 from django.http import HttpRequest
 from django.utils import timezone
 
@@ -33,6 +34,17 @@ class EventQuerySet(models.QuerySet):
             )
 
         return self.filter(**filters)
+
+    def occurrence_count(self) -> Self:
+        """
+        Annotate each event with the count of events sharing the same resource type
+        and timestamp.
+        """
+        return self.annotate(
+            occurrence_count=Window(
+                expression=Count("id"), partition_by=["resource_type", "created_at"]
+            )
+        )
 
 
 class Event(TimestampedModel):
@@ -66,9 +78,3 @@ class Event(TimestampedModel):
                 event.dimensions.set(all_dimensions)
 
         return event
-
-    def get_dimension_pairs(self) -> list[tuple[str, bool | int | str | None]]:
-        """
-        Returns a list of associated dimension key-value pairs.
-        """
-        return [(dimension.key, dimension.value) for dimension in self.dimensions.all()]
