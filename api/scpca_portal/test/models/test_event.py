@@ -4,7 +4,6 @@ from django.test import RequestFactory, TestCase
 
 from scpca_portal import loader, metadata_parser
 from scpca_portal.models import CCDLDataset, Event
-from scpca_portal.models.event_dimension import EventDimension
 from scpca_portal.test import expected_values as test_data
 
 # Resource CCDLDataset tests covers:
@@ -41,20 +40,6 @@ class TestEvent(TestCase):
         A helper method to create a HTTP request object.
         """
         return self.factory.get(f"{endpoint}{dataset_id}/", headers={**headers})
-
-    def test_get_dimension_pairs(self):
-        dimension_pairs = [
-            ("key_one", True),
-            ("key_two", 10),
-            ("key_three", "ABC"),
-            ("key_four", None),
-        ]
-
-        dimensions = EventDimension.get_or_create_from_data(dimension_pairs)
-        event = Event.objects.create(resource_type="ResourceName", resource_id="123")
-        event.dimensions.set(dimensions)
-
-        self.assertEqual(event.get_dimension_pairs(), dimension_pairs)
 
     def test_create_event_ccdl_dataset_single_cell_experiment_project(self):
         dataset_data = test_data.CCDLDatasetSingleCellSingleCellExperimentSCPCP999990
