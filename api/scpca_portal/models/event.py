@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from typing import Self
 
 from django.db import models, transaction
 from django.http import HttpRequest
+from django.utils import timezone
 
 from scpca_portal.models.base import TimestampedModel
 from scpca_portal.models.event_dimension import EventDimension
@@ -11,17 +12,25 @@ from scpca_portal.models.event_dimension import EventDimension
 
 
 class EventQuerySet(models.QuerySet):
-    def between(self, *, start: datetime, end: datetime) -> Self:
+    def between(self, *, start_date: date | None = None, end_date: date | None) -> Self:
         """
-        Returns filtered events by provided timestamps.
-        The end boundary is exclusive.
+        Returns filtered events by provided calendar dates
+        Inclusive of both provided dates.
         """
+        if start_date is not None or end_date is not None and end_date < start_date:
+            raise ValueError(f"end_date {end_date} cannot be earlier than start_date {start_date}")
+
+        tz = timezone.get_current_timezone()
         filters = {}
 
-        if start is not None:
-            filters["created_at__gte"] = start
-        if end is not None:
-            filters["created_at__lt"] = end
+        if start_date is not None:
+            filters["created_at__gte"] = timezone.make_aware(
+                datetime.combine(start_date, time.min), tz
+            )
+        if end_date is not None:
+            filters["created_at__lt"] = timezone.make_aware(
+                datetime.combine(end_date + timedelta(days=1), time.min), tz
+            )
 
         return self.filter(**filters)
 
