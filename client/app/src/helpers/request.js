@@ -8,20 +8,15 @@ const parseRequestResponse = async (response) => {
   }
 }
 
-// browser/server safe request api with standard pre-parsed responses
-export const request = async (
-  url,
-  {
-    headers = { 'content-type': 'application/json' },
-    authorization,
-    ...options
-  } = {}
-) => {
-  const config = { headers, ...options }
+// browser/server safe request with standard pre-parsed responses
+const send = async (url, { method, body, headers = {} }) => {
+  const config = {
+    method,
+    headers: { 'content-type': 'application/json', ...headers }
+  }
 
-  // add authorization token to headers
-  if (authorization) {
-    config.headers['api-key'] = authorization
+  if (body !== undefined) {
+    config.body = JSON.stringify(body)
   }
 
   try {
@@ -38,6 +33,14 @@ export const request = async (
       error: e
     }
   }
+}
+
+export const request = {
+  get: (url, { headers } = {}) => send(url, { method: 'GET', headers }),
+  post: (url, body, { headers } = {}) =>
+    send(url, { method: 'POST', body, headers }),
+  put: (url, body, { headers } = {}) =>
+    send(url, { method: 'PUT', body, headers })
 }
 
 export default request

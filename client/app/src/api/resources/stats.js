@@ -1,8 +1,7 @@
-import { getAPIUrl } from 'helpers/getAPIUrl'
-import { request } from 'helpers/request'
+import { apiRequest } from 'helpers/apiRequest'
 
 const stats = {
-  get: () => request(getAPIUrl('stats'))
+  get: () => apiRequest.get('stats')
 }
 
 export default stats

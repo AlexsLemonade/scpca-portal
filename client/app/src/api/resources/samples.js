@@ -1,5 +1,4 @@
-import { getAPIUrl } from 'helpers/getAPIUrl'
-import { request } from 'helpers/request'
+import { apiRequest } from 'helpers/apiRequest'
 
 export const filters = [
   'project__id',
@@ -19,8 +18,8 @@ export const filters = [
 ]
 
 const samples = {
-  get: (id) => request(getAPIUrl(`samples/${id}`)),
-  list: (query) => request(getAPIUrl('samples', query))
+  get: (id) => apiRequest.get(`samples/${id}`),
+  list: (query) => apiRequest.get('samples', { query })
 }
 
 export default samples
