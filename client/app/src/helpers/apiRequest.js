@@ -25,12 +25,18 @@ const getHeaders = ({ token, analytics = {} } = {}) => {
 }
 
 export const apiRequest = {
-  get: (endpoint, { query, ...options } = {}) =>
-    request.get(getAPIUrl(endpoint, query), { headers: getHeaders(options) }),
-  post: (endpoint, body, options = {}) =>
-    request.post(getAPIUrl(endpoint), body, { headers: getHeaders(options) }),
-  put: (endpoint, body, options = {}) =>
-    request.put(getAPIUrl(endpoint), body, { headers: getHeaders(options) })
+  get: (endpoint, { query, token, analytics } = {}) =>
+    request.get(getAPIUrl(endpoint, query), {
+      headers: getHeaders({ token, analytics })
+    }),
+  post: (endpoint, body, { token, analytics } = {}) =>
+    request.post(getAPIUrl(endpoint), body, {
+      headers: getHeaders({ token, analytics })
+    }),
+  put: (endpoint, body, { token, analytics } = {}) =>
+    request.put(getAPIUrl(endpoint), body, {
+      headers: getHeaders({ token, analytics })
+    })
 }
 
 export default apiRequest

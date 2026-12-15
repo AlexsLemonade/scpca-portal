@@ -67,8 +67,8 @@ export const DatasetCopyLinkButton = ({ dataset }) => {
   useEffect(() => {
     const asyncFetch = async () => {
       const downloadRequest = isCCDL
-        ? await api.ccdlDatasets.get(dataset.id, token)
-        : await api.datasets.get(dataset.id, token)
+        ? await api.ccdlDatasets.get(dataset.id, { token })
+        : await api.datasets.get(dataset.id, { token })
       if (downloadRequest.isOk) {
         setDownloadLink(downloadRequest.response.download_url)
       }

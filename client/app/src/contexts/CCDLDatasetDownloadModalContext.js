@@ -203,10 +203,9 @@ export const CCDLDatasetDownloadModalContextProvider = ({
   // download file
   useEffect(() => {
     const asyncFetch = async () => {
-      const downloadRequest = await api.ccdlDatasets.get(
-        selectedDataset.id,
+      const downloadRequest = await api.ccdlDatasets.get(selectedDataset.id, {
         token
-      )
+      })
       if (downloadRequest.isOk) {
         trackDataset(selectedDataset)
         surveyListForm.submit({ email, scpca_last_download_date: getDateISO() })
