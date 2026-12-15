@@ -1,15 +1,24 @@
+import { analyticsHeaderPrefix, analyticsKeys } from 'config/analytics'
 import { getAPIUrl } from 'helpers/getAPIUrl'
 import { request } from 'helpers/request'
 
 // request helpers for the ScPCA API
 
-// Builds the API-specific headers from the request options.
-// Currently the only supported option is `token`, sent as the `api-key` header.
-const getHeaders = ({ token } = {}) => {
+// Builds the API-specific headers from the request options:
+// - `token` is sent as the `api-key` header
+// - each known `analytics` value is sent as the header `scpca-<key>` (see config/analytics)
+//   (keys not in analyticsKeys, and empty values, are left out)
+const getHeaders = ({ token, analytics = {} } = {}) => {
   const headers = {}
 
   if (token) {
     headers['api-key'] = token
+  }
+
+  for (const key of analyticsKeys) {
+    if (analytics[key]) {
+      headers[`${analyticsHeaderPrefix}-${key}`] = analytics[key]
+    }
   }
 
   return headers
