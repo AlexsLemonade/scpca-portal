@@ -1,6 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from typing import Self
 
+from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import models, transaction
 from django.db.models import Count, Window
 from django.http import HttpRequest
@@ -36,12 +37,15 @@ class EventQuerySet(models.QuerySet):
 
     def occurrence_count(self) -> Self:
         """
-        Annotate each event with the count of events sharing the same resource type
-        and timestamp.
+        Annotate each event with the count of events sharing the same resource type,
+        timestamp, and dimensions.
         """
         return self.annotate(
+            dimension_shape=ArrayAgg("dimensions__id", ordering="dimensions__id"),
+        ).annotate(
             occurrence_count=Window(
-                expression=Count("id"), partition_by=["resource_type", "created_at"]
+                expression=Count("id"),
+                partition_by=["resource_type", "created_at", "dimension_shape"],
             )
         )
 

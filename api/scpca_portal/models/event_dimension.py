@@ -11,9 +11,9 @@ from scpca_portal.models.base import TimestampedModel
 class EventDimensionQuerySet(models.QuerySet):
     def as_pairs(self) -> list[tuple[str, bool | int | str | None]]:
         """
-        Returns dimension key-value pairs.
+        Returns dimension key-value pairs as list of tuples.
         """
-        return [(dimension.key, dimension.value) for dimension in self]
+        return [(dimension.key, dimension.value) for dimension in sorted(self, key=lambda d: d.key)]
 
 
 # EventDimension instances are immutable after creation.
