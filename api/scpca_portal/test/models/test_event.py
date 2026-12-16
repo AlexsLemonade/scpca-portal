@@ -50,10 +50,10 @@ class TestEvent(TestCase):
         event = Event.create_event(dataset, request)
 
         expected_dimensions = [
-            ("format", dataset_data.VALUES["format"]),
-            ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
             ("ccdl_is_merged", dataset_data.VALUES["ccdl_is_merged"]),
+            ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
             ("ccdl_project_id", dataset_data.VALUES["ccdl_project_id"]),
+            ("format", dataset_data.VALUES["format"]),
             ("has_publications", dataset.has_publications),
             ("http_scpca_key", "value"),
         ]
@@ -71,10 +71,10 @@ class TestEvent(TestCase):
         event = Event.create_event(dataset, request)
 
         expected_dimensions = [
-            ("format", dataset_data.VALUES["format"]),
-            ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
             ("ccdl_is_merged", dataset_data.VALUES["ccdl_is_merged"]),
+            ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
             ("ccdl_project_id", dataset_data.VALUES["ccdl_project_id"]),
+            ("format", dataset_data.VALUES["format"]),
             ("has_publications", dataset.has_publications),
             ("http_scpca_key", "value"),
         ]
@@ -92,10 +92,10 @@ class TestEvent(TestCase):
         event = Event.create_event(dataset, request)
 
         expected_dimensions = [
-            ("format", dataset_data.VALUES["format"]),
-            ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
             ("ccdl_is_merged", dataset_data.VALUES["ccdl_is_merged"]),
+            ("ccdl_name", dataset_data.VALUES["ccdl_name"]),
             ("ccdl_project_id", dataset_data.VALUES["ccdl_project_id"]),
+            ("format", dataset_data.VALUES["format"]),
             ("has_publications", dataset.has_publications),
             ("http_scpca_key", "value"),
         ]

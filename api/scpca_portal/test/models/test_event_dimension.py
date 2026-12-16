@@ -8,10 +8,10 @@ from scpca_portal.test.factories import CCDLDatasetFactory, ProjectFactory
 class TestEventDimension(TestCase):
     def setUp(self):
         self.dimension_pairs = [
-            ("key_one", True),
-            ("key_two", 10),
-            ("key_three", "ABC"),
-            ("key_four", None),
+            ("key_a", True),
+            ("key_b", None),
+            ("key_c", 10),
+            ("key_d", "ABC"),
         ]
 
     def test_get_or_create_from_data(self):
@@ -58,10 +58,10 @@ class TestEventDimension(TestCase):
         dimensions = EventDimension.objects.all()
 
         expected_dimensions_pairs = [
-            ("format", dataset.format),
-            ("ccdl_name", dataset.ccdl_name),
             ("ccdl_is_merged", dataset.ccdl_is_merged),
+            ("ccdl_name", dataset.ccdl_name),
             ("ccdl_project_id", dataset.ccdl_project_id),
+            ("format", dataset.format),
             ("has_publications", dataset.has_publications),
         ]
 
