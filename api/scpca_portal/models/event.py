@@ -4,6 +4,7 @@ from typing import Self
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import models, transaction
 from django.db.models import Count, Window
+from django.db.models.functions import RowNumber
 from django.http import HttpRequest
 from django.utils import timezone
 
@@ -47,6 +48,23 @@ class EventQuerySet(models.QuerySet):
                 expression=Count("id"),
                 partition_by=["resource_type", "created_at", "dimension_shape"],
             )
+        )
+
+    def unique_occurrence(self) -> Self:
+        """
+        Groups events sharing the same resource type, timestamp, and dimensions,
+        and returns one representative event per group to remove duplicate entries.
+        """
+        return (
+            self.occurrence_count()
+            .annotate(
+                group_rank=Window(
+                    expression=RowNumber(),
+                    partition_by=["resource_type", "created_at", "dimension_shape"],
+                    order_by="id",
+                )
+            )
+            .filter(group_rank=1)
         )
 
 
