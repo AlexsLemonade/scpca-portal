@@ -15,6 +15,16 @@ class EventDimensionQuerySet(models.QuerySet):
         """
         return [(dimension.key, dimension.value) for dimension in sorted(self, key=lambda d: d.key)]
 
+    def as_grouped_values_by_key(self) -> list[dict]:
+        """
+        Groups dimension values by key as dict.
+        """
+        dimensions = {}
+        for dimension in self:
+            dimensions.setdefault(dimension.key, []).append(dimension.value)
+
+        return [{"key": key, "values": value} for key, value in dimensions.items()]
+
 
 # EventDimension instances are immutable after creation.
 class EventDimension(TimestampedModel):
