@@ -13,12 +13,11 @@ from scpca_portal.models.event_dimension import EventDimension
 
 
 class EventQuerySet(models.QuerySet):
-    def between(self, *, start_date: date | None = None, end_date: date | None) -> Self:
+    def between(self, *, start_date: date | None = None, end_date: date | None = None) -> Self:
         """
-        Returns filtered events by provided calendar dates
-        Inclusive of both provided dates.
+        Returns filtered events by provided calendar dates. Inclusive of both boundaries.
         """
-        if start_date is not None or end_date is not None and end_date < start_date:
+        if start_date is not None and end_date is not None and end_date < start_date:
             raise ValueError(f"end_date {end_date} cannot be earlier than start_date {start_date}")
 
         tz = timezone.get_current_timezone()
