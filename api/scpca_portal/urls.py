@@ -13,6 +13,8 @@ from scpca_portal.views import (
     FilterOptionsViewSet,
     ProjectViewSet,
     SampleViewSet,
+    StatsResourceDimensionViewSet,
+    StatsResourceEventViewSet,
     StatsViewSet,
 )
 
@@ -24,6 +26,17 @@ router.register(r"projects", ProjectViewSet, basename="projects")
 router.register(r"samples", SampleViewSet, basename="samples")
 router.register(r"project-options", FilterOptionsViewSet, basename="project-options")
 router.register(r"stats", StatsViewSet, basename="stats")
+# TODO: Temporary
+router.register(
+    r"stats/(?P<resource_type>[-\w]+)/dimensions",
+    StatsResourceDimensionViewSet,
+    basename="stats-resource-dimensions",
+)
+router.register(
+    r"stats/(?P<resource_type>[-\w]+)/events",
+    StatsResourceEventViewSet,
+    basename="stats-resource-events",
+)
 router.register(r"ccdl-datasets", CCDLDatasetViewSet, basename="ccdl-datasets")
 router.register(r"datasets", DatasetViewSet, basename="datasets")
 
