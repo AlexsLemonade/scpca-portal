@@ -21,6 +21,10 @@ from scpca_portal.serializers.project import (
 from scpca_portal.serializers.project_summary import ProjectSummarySerializer
 from scpca_portal.serializers.publication import PublicationSerializer
 from scpca_portal.serializers.sample import SampleSerializer
+from scpca_portal.serializers.stats import (
+    StatsResourceDimensionSerializer,
+    StatsResourceEventSerializer,
+)
 from scpca_portal.serializers.user_dataset import (
     UserDatasetCreateSerializer,
     UserDatasetDetailSerializer,

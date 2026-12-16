@@ -1,0 +1,2 @@
+from .stats_resource_dimension import StatsResourceDimensionSerializer
+from .stats_resource_event import StatsResourceEventSerializer
