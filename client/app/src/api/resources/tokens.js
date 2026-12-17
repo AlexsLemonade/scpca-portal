@@ -1,4 +1,4 @@
-import { apiRequest } from 'helpers/apiRequest'
+import { apiRequest } from 'api/apiRequest'
 
 const apiToken = {
   create: (token) => apiRequest.post('tokens', token),

@@ -1,4 +1,4 @@
-import { apiRequest } from 'helpers/apiRequest'
+import { apiRequest } from 'api/apiRequest'
 
 const ccdlDatasets = {
   get: (id, { token, analytics } = {}) =>
