@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
 from scpca_portal.models import Event
-from scpca_portal.serializers.stats import StatsEventDimensionLeafSerializer
+
+from .stats_event_dimension import StatsEventDimensionLeafSerializer
 
 
 class StatsEventLeafSerializer(serializers.ModelSerializer):
