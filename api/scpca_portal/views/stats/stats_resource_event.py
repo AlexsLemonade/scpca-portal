@@ -1,9 +1,8 @@
 from datetime import date
 
-from django.core.exceptions import ValidationError
 from django.utils.dateparse import parse_date
 from rest_framework import viewsets
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import ValidationError
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 
@@ -37,7 +36,7 @@ class StatsResourceEventViewSet(viewsets.ReadOnlyModelViewSet):
         try:
             mapped_resource_type = EventResourceTypes(resource_type).label
         except ValueError:
-            raise NotFound(f"Unsupported resource type: {resource_type}")
+            raise ValidationError(f"Unsupported resource type: {resource_type}")
 
         return (
             Event.objects.filter(resource_type=mapped_resource_type)

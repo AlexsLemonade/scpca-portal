@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema
@@ -26,7 +26,7 @@ class StatsResourceDimensionViewSet(viewsets.ViewSet):
         try:
             mapped_resource_type = EventResourceTypes(resource_type).label
         except ValueError:
-            raise NotFound(f"Unsupported resource type: {resource_type}")
+            raise ValidationError(f"Unsupported resource type: {resource_type}")
 
         dimensions = (
             EventDimension.objects.filter(events__resource_type=mapped_resource_type)
