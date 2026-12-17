@@ -1,8 +1,7 @@
 import { apiRequest } from 'api/apiRequest'
 
 const ccdlDatasets = {
-  get: (id, { token, analytics } = {}) =>
-    apiRequest.get(`ccdl-datasets/${id}`, { token, analytics }), // token required for file downloads
+  get: (id, options) => apiRequest.get(`ccdl-datasets/${id}`, options), // token required for file downloads
   list: (query) => apiRequest.get('ccdl-datasets', { query })
 }
 

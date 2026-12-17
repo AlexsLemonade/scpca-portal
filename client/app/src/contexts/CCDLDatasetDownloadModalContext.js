@@ -204,7 +204,7 @@ export const CCDLDatasetDownloadModalContextProvider = ({
   useEffect(() => {
     const asyncFetch = async () => {
       const downloadRequest = await api.ccdlDatasets.get(selectedDataset.id, {
-        token
+        headers: { token }
       })
       if (downloadRequest.isOk) {
         trackDataset(selectedDataset)

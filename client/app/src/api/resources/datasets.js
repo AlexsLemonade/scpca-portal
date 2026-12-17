@@ -1,12 +1,10 @@
 import { apiRequest } from 'api/apiRequest'
 
 const datasets = {
-  create: (body, { token, analytics } = {}) =>
-    apiRequest.post('datasets', body, { token, analytics }),
-  get: (id, { token, analytics } = {}) =>
-    apiRequest.get(`datasets/${id}`, { token, analytics }), // token required for file downloads
-  update: (id, body, { token, analytics } = {}) =>
-    apiRequest.put(`datasets/${id}`, body, { token, analytics })
+  create: (body, options) => apiRequest.post('datasets', { ...options, body }),
+  get: (id, options) => apiRequest.get(`datasets/${id}`, options), // token required for file downloads
+  update: (id, body, options) =>
+    apiRequest.put(`datasets/${id}`, { ...options, body })
 }
 
 export default datasets

@@ -1,9 +1,9 @@
 import { apiRequest } from 'api/apiRequest'
 
 const apiToken = {
-  create: (token) => apiRequest.post('tokens', token),
+  create: (body) => apiRequest.post('tokens', { body }),
   get: (id) => apiRequest.get(`tokens/${id}`),
-  update: (id, token) => apiRequest.put(`tokens/${id}`, token)
+  update: (id, body) => apiRequest.put(`tokens/${id}`, { body })
 }
 
 export default apiToken
