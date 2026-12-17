@@ -19,7 +19,7 @@ const getProject = async projectId => {
   const endpoint = `projects/${projectId}`
   const url = new URL(endpoint, base)
 
-  const projectRequest = await request.get(url)
+  const projectRequest = await request(url)
   if (!projectRequest.isOk) {
     console.error(`update-data: Failed to get project ${projectId} from api`)
     console.error(projectRequest.error)
@@ -33,7 +33,7 @@ const getProjects = async projectIds => {
   const endpoint = `projects`
   const url = new URL(endpoint, base)
 
-  const projectsRequest = await request.get(url)
+  const projectsRequest = await request(url)
   if (!projectsRequest.isOk) {
     console.error(`update-data: Failed to get projects from api`)
     console.error(projectsRequest.error)

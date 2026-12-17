@@ -26,15 +26,20 @@ const getHeaders = ({ token, analytics = {} } = {}) => {
 
 export const apiRequest = {
   get: (endpoint, { query, token, analytics } = {}) =>
-    request.get(getAPIUrl(endpoint, query), {
+    request(getAPIUrl(endpoint, query), {
+      method: 'GET',
       headers: getHeaders({ token, analytics })
     }),
   post: (endpoint, body, { token, analytics } = {}) =>
-    request.post(getAPIUrl(endpoint), body, {
+    request(getAPIUrl(endpoint), {
+      method: 'POST',
+      body,
       headers: getHeaders({ token, analytics })
     }),
   put: (endpoint, body, { token, analytics } = {}) =>
-    request.put(getAPIUrl(endpoint), body, {
+    request(getAPIUrl(endpoint), {
+      method: 'PUT',
+      body,
       headers: getHeaders({ token, analytics })
     })
 }

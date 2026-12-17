@@ -51,7 +51,10 @@ export const useHubspotForm = (portalId, formId, formSchema) => {
       name,
       value
     }))
-    const formRequest = await request.post(endpoint, { fields })
+    const formRequest = await request(endpoint, {
+      method: 'POST',
+      body: { fields }
+    })
     setSuccess(formRequest.isOk)
     setPreviousSuccess(formRequest.isOk)
 

@@ -1,4 +1,4 @@
-import fetch from 'isomorphic-unfetch'
+const defaultHeaders = { 'content-type': 'application/json' }
 
 const parseRequestResponse = async (response) => {
   try {
@@ -8,19 +8,22 @@ const parseRequestResponse = async (response) => {
   }
 }
 
-// browser/server safe request with standard pre-parsed responses
-const send = async (url, { method, body, headers = {} }) => {
-  const config = {
-    method,
-    headers: { 'content-type': 'application/json', ...headers }
-  }
+// browser/server safe JSON request with standard pre-parsed responses
+// the config is passed to fetch, with the default headers overridden by config.headers
+// and the body serialized to JSON
+export const request = async (url, { body, headers, ...options } = {}) => {
+  // Headers keys are case-insensitive, so `Content-Type` overrides `content-type`
+  const fetchHeaders = new Headers(defaultHeaders)
+  new Headers(headers).forEach((value, key) => fetchHeaders.set(key, value))
+
+  const fetchConfig = { ...options, headers: fetchHeaders }
 
   if (body !== undefined) {
-    config.body = JSON.stringify(body)
+    fetchConfig.body = JSON.stringify(body)
   }
 
   try {
-    const response = await fetch(url, config)
+    const response = await fetch(url, fetchConfig)
     return {
       isOk: response.ok,
       status: response.status,
@@ -33,14 +36,6 @@ const send = async (url, { method, body, headers = {} }) => {
       error: e
     }
   }
-}
-
-export const request = {
-  get: (url, { headers } = {}) => send(url, { method: 'GET', headers }),
-  post: (url, body, { headers } = {}) =>
-    send(url, { method: 'POST', body, headers }),
-  put: (url, body, { headers } = {}) =>
-    send(url, { method: 'PUT', body, headers })
 }
 
 export default request
