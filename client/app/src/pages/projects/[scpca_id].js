@@ -139,12 +139,12 @@ const Project = ({ project, ccdlDatasets }) => {
                         )
                     },
                     {
-                      accessorKey: 'sample_count',
-                      label: getReadable('sample_count', keys)
+                      label: getReadable('sample_count', keys),
+                      value: project.sample_count
                     },
                     {
-                      accessorKey: 'human_readable_pi_name',
-                      label: getReadable('human_readable_pi_name', keys)
+                      label: getReadable('human_readable_pi_name', keys),
+                      value: project.human_readable_pi_name
                     },
                     {
                       label: 'Contact Information',
