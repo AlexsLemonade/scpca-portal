@@ -112,7 +112,7 @@ export const useDataset = () => {
   }
 
   const update = async (dataset) => {
-    const datasetRequest = await api.datasets.update(dataset.id, dataset, {
+    const datasetRequest = await api.datasets.update(dataset, {
       headers: { token }
     })
 
