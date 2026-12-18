@@ -13,7 +13,7 @@ class EventDimension(TimestampedModel):
     class Meta:
         db_table = "event_dimensions"
         get_latest_by = "updated_at"
-        ordering = ["updated_at"]
+        ordering = ["key"]
 
         constraints = [
             # Each key + typed value column pair must be unique
