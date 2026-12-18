@@ -75,7 +75,6 @@ def _can_purge_project(
 def create_project(
     project_metadata: Dict[str, Any],
     submitter_whitelist: Set[str],
-    input_bucket_name: str,
     reload_existing: bool,
 ) -> Project | None:
     """
@@ -97,7 +96,6 @@ def create_project(
 
     logger.info(f"Importing Project {project_metadata['scpca_project_id']} data")
     project = Project.get_from_dict(project_metadata)
-    project.s3_input_bucket = input_bucket_name
     project.save()
 
     Contact.bulk_create_from_project_data(project_metadata, project)

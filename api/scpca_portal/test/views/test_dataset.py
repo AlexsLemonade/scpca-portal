@@ -1,6 +1,5 @@
 from unittest.mock import PropertyMock, patch
 
-from django.conf import settings
 from django.core.management import call_command
 from django.urls import reverse
 from rest_framework import status
@@ -24,7 +23,7 @@ class DatasetsTestCase(APITestCase):
 
     @classmethod
     def setUpTestData(cls):
-        call_command("sync_original_files", bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
+        call_command("sync_original_files")
 
         # create user dataset project and samples objects
         project = ProjectFactory(scpca_id="SCPCP999990", has_bulk_rna_seq=True)

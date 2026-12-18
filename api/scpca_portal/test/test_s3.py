@@ -2,44 +2,27 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.core.management import call_command
-from django.test import TestCase, tag
+from django.test import TestCase, override_settings, tag
 
 from scpca_portal import s3
+from scpca_portal.config.local import Local
 
 
 class TestS3(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("sync_original_files", bucket=settings.AWS_S3_INPUT_BUCKET_NAME)
+        call_command("sync_original_files")
 
     def setUp(self):
-        self.default_bucket = "input-bucket"
+        # the test input bucket is a public bucket name combined with a prefix
+        self.bucket, self.prefix = settings.AWS_S3_INPUT_BUCKET_NAME.split("/", 1)
 
     @tag("list_bucket_objects")
     @patch("json.loads")
     @patch("subprocess.run")
-    def test_list_bucket_without_prefix(self, mock_run, _):
-        s3.list_bucket_objects(self.default_bucket)
-
-        expected_command_inputs = [
-            "aws",
-            "s3api",
-            "list-objects",
-            "--output",
-            "json",
-            "--bucket",
-            self.default_bucket,
-        ]
-        actual_command_inputs = mock_run.call_args.args[0]
-        self.assertEqual(actual_command_inputs, expected_command_inputs)
-        mock_run.assert_called_once()
-
-    @tag("list_bucket_objects")
-    @patch("json.loads")
-    @patch("subprocess.run")
-    def test_list_bucket_with_prefix(self, mock_run, _):
-        prefix = "2025/02/20"
-        s3.list_bucket_objects(f"{self.default_bucket}/{prefix}")
+    def test_list_bucket_command_test_config(self, mock_run, _):
+        """The test bucket has a prefix and is public."""
+        s3.list_bucket_objects()
 
         expected_command_inputs = [
             "aws",
@@ -48,9 +31,10 @@ class TestS3(TestCase):
             "--output",
             "json",
             "--prefix",
-            prefix,
+            self.prefix,
             "--bucket",
-            self.default_bucket,
+            self.bucket,
+            "--no-sign-request",
         ]
         actual_command_inputs = mock_run.call_args.args[0]
         self.assertEqual(actual_command_inputs, expected_command_inputs)
@@ -59,9 +43,10 @@ class TestS3(TestCase):
     @tag("list_bucket_objects")
     @patch("json.loads")
     @patch("subprocess.run")
-    def test_list_public_in_bucket(self, mock_run, _):
-        bucket = "input-bucket-public"
-        s3.list_bucket_objects(bucket)
+    @override_settings(AWS_S3_INPUT_BUCKET_NAME=Local.AWS_S3_INPUT_BUCKET_NAME)
+    def test_list_bucket_command_local_config(self, mock_run, _):
+        """The local and cloud bucket has no prefix and is private."""
+        s3.list_bucket_objects()
 
         expected_command_inputs = [
             "aws",
@@ -70,8 +55,7 @@ class TestS3(TestCase):
             "--output",
             "json",
             "--bucket",
-            bucket,
-            "--no-sign-request",
+            Local.AWS_S3_INPUT_BUCKET_NAME,
         ]
         actual_command_inputs = mock_run.call_args.args[0]
         self.assertEqual(actual_command_inputs, expected_command_inputs)
@@ -84,7 +68,7 @@ class TestS3(TestCase):
         """
         Test key and value transformations as well as removed directories on mocked output.
         """
-        prefix = "2025/02/20"
+        prefix = self.prefix
         mocked_output = {
             "Contents": [
                 {"Key": f"{prefix}/dir/", "Size": 0, "ETag": '"d41d8cd98f00b204e9800998ecf8427e"'},
@@ -114,15 +98,14 @@ class TestS3(TestCase):
                 "hash": "18b6f91cc17f5524d1aae7ba8dff6e71",
             },
         ]
-        actual_output = s3.list_bucket_objects(f"{self.default_bucket}/{prefix}")
+        actual_output = s3.list_bucket_objects()
 
         mock_run.assert_called_once()
         self.assertListEqual(actual_output, expected_output)
 
     @tag("list_bucket_objects")
     def test_list_test_inputs(self):
-        bucket = settings.AWS_S3_INPUT_BUCKET_NAME
-        actual_objects = s3.list_bucket_objects(bucket)
+        actual_objects = s3.list_bucket_objects()
 
         # assert total number of files
         TOTAL_OBJECTS = 118
@@ -150,9 +133,8 @@ class TestS3(TestCase):
         # assert s3_key value transformation
         # the test bucket is a combination of a bucket name and a directory
         # which must be extracted in order to make sure that s3_key transformation works correctly
-        s3_key_prefix = bucket.split("/", 1)[1]
         s3_keys = set(obj["s3_key"] for obj in actual_objects)
-        self.assertFalse(any(True for s3_key in s3_keys if s3_key.startswith(s3_key_prefix)))
+        self.assertFalse(any(True for s3_key in s3_keys if s3_key.startswith(self.prefix)))
 
         # assert no dirs
         self.assertFalse(any(True for obj in actual_objects if obj["s3_key"].endswith("/")))

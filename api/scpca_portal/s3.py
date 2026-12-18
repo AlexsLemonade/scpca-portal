@@ -56,13 +56,14 @@ def _remove_listed_directories(listed_objects: List[Dict]) -> List[Dict]:
 # TODO: list_bucket_objects and list_files_by_suffix should be combined.
 # See linked comment below for details on how to accomplish this:
 # https://github.com/AlexsLemonade/scpca-portal/pull/1554#issuecomment-3482924420
-def list_bucket_objects(bucket: str, *, excluded_key_substrings: List[str] = []) -> List[Dict]:
+def list_bucket_objects(excluded_key_substrings: List[str] = []) -> List[Dict]:
     """
-    Queries the aws s3api for all of a bucket's objects
+    Queries the aws s3api for all of the input bucket's objects
     and returns a list of dictionaries with properties of contained objects.
     """
     command_inputs = ["aws", "s3api", "list-objects", "--output", "json"]
 
+    bucket = settings.AWS_S3_INPUT_BUCKET_NAME
     prefix = ""
     if "/" in bucket:
         bucket, prefix = bucket.split("/", 1)
@@ -97,15 +98,14 @@ def list_bucket_objects(bucket: str, *, excluded_key_substrings: List[str] = [])
     return _remove_listed_directories(bucket_objects)
 
 
-def list_files_by_suffix(
-    suffix: str, dir_path: str = "", bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME
-) -> List[Path]:
+def list_files_by_suffix(suffix: str, dir_path: str = "") -> List[Path]:
     """
-    Lists all objects in the passed bucket at the location of the passed directory path,
+    Lists all objects in the input bucket at the location of the passed directory path,
     then returns a sorted list of all paths matching the passed suffix.
     """
     command_inputs = ["aws", "s3api", "list-objects", "--output", "json", "--delimiter", "/"]
 
+    bucket = settings.AWS_S3_INPUT_BUCKET_NAME
     prefix = ""
     if "/" in bucket:
         bucket, prefix = bucket.split("/", 1)
@@ -141,8 +141,10 @@ def list_files_by_suffix(
     return sorted(Path(bucket_object["s3_key"]) for bucket_object in bucket_objects)
 
 
-def check_file_exists(key: str, bucket: str = settings.AWS_S3_INPUT_BUCKET_NAME) -> bool:
+def check_file_exists(key: str) -> bool:
     command_parts = ["aws", "s3api", "head-object"]
+
+    bucket = settings.AWS_S3_INPUT_BUCKET_NAME
 
     if "/" in bucket:
         bucket, prefix = bucket.split("/", 1)
@@ -170,19 +172,19 @@ def download_files(original_files: QuerySet[OriginalFile]) -> bool:
     # This causes a tremendous slowdown when trying to sync a long list of specific files.
     # In order to overcome this we should sync once
     # per project folder's immediate child subdirectory or file.
-    for bucket_path, download_paths in OriginalFile.get_bucket_paths(original_files).items():
-        bucket_name, download_dir = bucket_path
+    bucket_path = Path(settings.AWS_S3_INPUT_BUCKET_NAME)
+    for download_dir, download_paths in OriginalFile.get_download_paths(original_files).items():
         command_parts = [
             "aws",
             "s3",
             "sync",
-            f"s3://{bucket_name / download_dir}",
+            f"s3://{bucket_path / download_dir}",
             settings.INPUT_DATA_PATH / download_dir,
         ]
         command_parts.append("--exclude=*")
         command_parts.extend([f"--include={download_path}" for download_path in download_paths])
 
-        if "public-test" in str(bucket_name):
+        if "public-test" in str(bucket_path):
             command_parts.append("--no-sign-request")
 
         try:
@@ -194,10 +196,10 @@ def download_files(original_files: QuerySet[OriginalFile]) -> bool:
     return True
 
 
-def delete_output_file(key: str, bucket_name: str) -> bool:
+def delete_output_file(key: str) -> bool:
     """Delete file a remote file hosted on s3."""
     try:
-        aws_s3.delete_object(Bucket=bucket_name, Key=key)
+        aws_s3.delete_object(Bucket=settings.AWS_S3_OUTPUT_BUCKET_NAME, Key=key)
     except Exception:
         logger.exception(
             "Failed to delete S3 object for Computed File.",
@@ -208,11 +210,11 @@ def delete_output_file(key: str, bucket_name: str) -> bool:
     return True
 
 
-def upload_output_file(key: str, bucket_name: str) -> bool:
+def upload_output_file(key: str) -> bool:
     """Upload a computed file to S3 using the AWS CLI tool."""
 
     local_path = settings.OUTPUT_DATA_PATH / key
-    aws_path = f"s3://{bucket_name}/{key}"
+    aws_path = f"s3://{settings.AWS_S3_OUTPUT_BUCKET_NAME}/{key}"
     command_parts = ["aws", "s3", "cp", local_path, aws_path]
 
     logger.info(f"Uploading Computed File {key}")
@@ -225,7 +227,7 @@ def upload_output_file(key: str, bucket_name: str) -> bool:
     return True
 
 
-def tag_output_file(key: str, bucket_name: str, tags: Dict[str, str]) -> bool:
+def tag_output_file(key: str, tags: Dict[str, str]) -> bool:
     """Apply tags to the output file for S3 Lifecycle Policy Rule."""
 
     if not tags:
@@ -236,7 +238,9 @@ def tag_output_file(key: str, bucket_name: str, tags: Dict[str, str]) -> bool:
     tag_set = {"TagSet": [{"Key": k, "Value": v} for k, v in tags.items()]}
 
     try:
-        aws_s3.put_object_tagging(Bucket=bucket_name, Key=key, Tagging=tag_set)
+        aws_s3.put_object_tagging(
+            Bucket=settings.AWS_S3_OUTPUT_BUCKET_NAME, Key=key, Tagging=tag_set
+        )
     except Exception as error:
         logger.error(f"Failed to tag computed file {key} due to the following error:\n\t{error}")
         return False
@@ -244,11 +248,11 @@ def tag_output_file(key: str, bucket_name: str, tags: Dict[str, str]) -> bool:
     return True
 
 
-def generate_pre_signed_link(filename: str, key: str, bucket_name: str) -> str:
+def generate_pre_signed_link(filename: str, key: str) -> str:
     return aws_s3.generate_presigned_url(
         ClientMethod="get_object",
         Params={
-            "Bucket": bucket_name,
+            "Bucket": settings.AWS_S3_OUTPUT_BUCKET_NAME,
             "Key": key,
             "ResponseContentDisposition": (f"attachment; filename = {filename}"),
         },

@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 from unittest.mock import PropertyMock, patch
 
-from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -17,18 +16,16 @@ from scpca_portal.test.factories import OriginalFileFactory
 class TestDatasetABC(TestCase):
     @classmethod
     def setUpTestData(cls):
-        bucket = settings.AWS_S3_INPUT_BUCKET_NAME
-        call_command("sync_original_files", bucket=bucket)
+        call_command("sync_original_files")
 
         loader.download_projects_metadata()
-        project_ids = metadata_parser.get_projects_metadata_ids(bucket=bucket)
+        project_ids = metadata_parser.get_projects_metadata_ids()
 
         loader.download_projects_related_metadata(project_ids)
         for project_metadata in metadata_parser.load_projects_metadata(project_ids):
             loader.create_project(
                 project_metadata,
                 submitter_whitelist={"scpca"},
-                input_bucket_name=bucket,
                 reload_existing=True,
             )
 

@@ -1,7 +1,6 @@
 from functools import partial
 from unittest.mock import patch
 
-from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -14,7 +13,6 @@ class TestLoadMetadata(TestCase):
     def setUp(self):
         self.load_metadata = partial(call_command, "load_metadata")
         # Bind default function params to test object for easy access
-        self.input_bucket_name = settings.AWS_S3_INPUT_BUCKET_NAME
         self.clean_up_input_data = False
         self.reload_existing = False
         self.reload_locked = False
@@ -68,27 +66,6 @@ class TestLoadMetadata(TestCase):
         self.mock_load_projects_metadata.assert_called()
         self.mock_create_project.assert_called()
 
-    def test_input_bucket_name(self):
-        self.load_metadata()
-        self.assertMethodsCalled()
-
-        self.mock_create_project.assert_called_once_with(
-            self.projects_metadata[0],
-            self.submitter_whitelist,
-            self.input_bucket_name,
-            self.reload_existing,
-        )
-
-        input_bucket_name = "input_bucket_name"
-        self.load_metadata(input_bucket_name=input_bucket_name)
-
-        self.mock_create_project.assert_called_with(
-            self.projects_metadata[0],
-            self.submitter_whitelist,
-            input_bucket_name,
-            self.reload_existing,
-        )
-
     def test_clean_up_input_data(self):
         self.load_metadata()
         self.assertMethodsCalled()
@@ -104,7 +81,6 @@ class TestLoadMetadata(TestCase):
         self.mock_create_project.assert_called_once_with(
             self.projects_metadata[0],
             self.submitter_whitelist,
-            self.input_bucket_name,
             self.reload_existing,
         )
 
@@ -113,7 +89,6 @@ class TestLoadMetadata(TestCase):
         self.mock_create_project.assert_called_with(
             self.projects_metadata[0],
             self.submitter_whitelist,
-            self.input_bucket_name,
             reload_existing,
         )
 
@@ -123,7 +98,6 @@ class TestLoadMetadata(TestCase):
         self.mock_create_project.assert_called_once_with(
             self.projects_metadata[0],
             self.submitter_whitelist,
-            self.input_bucket_name,
             self.reload_existing,
         )
 
@@ -132,7 +106,6 @@ class TestLoadMetadata(TestCase):
         self.mock_create_project.assert_called_with(
             self.projects_metadata[0],
             self.submitter_whitelist,
-            self.input_bucket_name,
             self.reload_existing,
         )
 
@@ -150,7 +123,6 @@ class TestLoadMetadata(TestCase):
         self.mock_create_project.assert_called_once_with(
             self.projects_metadata[0],
             self.submitter_whitelist,
-            self.input_bucket_name,
             self.reload_existing,
         )
 
@@ -159,7 +131,6 @@ class TestLoadMetadata(TestCase):
         self.mock_create_project.assert_called_with(
             self.projects_metadata[0],
             submitter_whitelist,
-            self.input_bucket_name,
             self.reload_existing,
         )
 

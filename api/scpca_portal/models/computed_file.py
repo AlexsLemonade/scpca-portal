@@ -232,10 +232,10 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
 
     def get_dataset_download_url(self, download_filename: str) -> str | None:
         """Return the presigned url on the associated dataset according to the passed filename."""
-        if not (self.s3_bucket and self.s3_key):
+        if not self.s3_key:
             return None
 
-        return s3.generate_pre_signed_link(download_filename, self.s3_key, self.s3_bucket)
+        return s3.generate_pre_signed_link(download_filename, self.s3_key)
 
     @property
     def download_filename(self) -> str:
@@ -245,10 +245,10 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
         return f"{key_path.stem}_{date}{key_path.suffix}"
 
     @property
-    def download_url(self) -> str:
+    def download_url(self) -> str | None:
         """A temporary URL from which the file can be downloaded."""
-        if self.s3_bucket and self.s3_key:
-            return s3.generate_pre_signed_link(self.download_filename, self.s3_key, self.s3_bucket)
+        if self.s3_key:
+            return s3.generate_pre_signed_link(self.download_filename, self.s3_key)
 
     @property
     def zip_file_path(self) -> Path:
@@ -261,5 +261,5 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
     def purge(self, delete_from_s3: bool = False) -> None:
         """Purges a computed file, optionally deleting it from S3."""
         if delete_from_s3:
-            s3.delete_output_file(self.s3_key, self.s3_bucket)
+            s3.delete_output_file(self.s3_key)
         self.delete()
