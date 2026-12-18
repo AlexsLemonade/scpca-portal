@@ -14,9 +14,9 @@ class StatsEventLeafSerializer(serializers.ModelSerializer):
         # resource_id should be excluded
         fields = (
             "id",
+            "created_at",  # treated as the event identifier, alongside id
             "resource_type",
             "dimensions",
-            "created_at",
         )
 
     dimensions = StatsEventDimensionLeafSerializer(many=True, read_only=True)
