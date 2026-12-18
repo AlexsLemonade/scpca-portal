@@ -14,7 +14,8 @@ logger = get_and_configure_logger(__name__)
 class Command(BaseCommand):
     help = """Populates the database with data.
 
-    Metadata files should be contained in an S3 bucket called scpca-portal-input.
+    Metadata files are read from the configured input bucket (settings.AWS_S3_INPUT_BUCKET_NAME),
+    which can be overridden with --input-bucket-name.
 
     The bucket's directory structure, as it pertains to metadata files, should follow this pattern:
         /project_metadata.csv
