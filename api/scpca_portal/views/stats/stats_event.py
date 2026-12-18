@@ -9,7 +9,7 @@ from scpca_portal.serializers import StatsEventDetailSerializer, StatsEventSeria
 
 @extend_schema(auth=False)
 class StatsEventViewSet(NestedViewSetMixin, viewsets.ReadOnlyModelViewSet):
-    queryset = Event.objects.all()
+    queryset = Event.objects.prefetch_related("dimensions")
     ordering_fields = "__all__"
 
     def get_serializer_class(self):
