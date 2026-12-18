@@ -8,14 +8,6 @@ from scpca_portal.enums import EventDimensionTypes
 from scpca_portal.models.base import TimestampedModel
 
 
-class EventDimensionQuerySet(models.QuerySet):
-    def as_pairs(self) -> list[tuple[str, bool | int | str | None]]:
-        """
-        Returns dimension key-value pairs as list of tuples.
-        """
-        return [(dimension.key, dimension.value) for dimension in sorted(self, key=lambda d: d.key)]
-
-
 # EventDimension instances are immutable after creation.
 class EventDimension(TimestampedModel):
     class Meta:
@@ -83,9 +75,6 @@ class EventDimension(TimestampedModel):
     bool_value = models.BooleanField(blank=True, null=True)
     int_value = models.IntegerField(blank=True, null=True)
     str_value = models.TextField(blank=True, null=True)
-
-    # Queryset manager
-    objects = EventDimensionQuerySet.as_manager()
 
     def __str__(self) -> str:
         return f"Event Dimension {self.key} - {self.value}"
