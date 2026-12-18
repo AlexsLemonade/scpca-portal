@@ -4,4 +4,4 @@ from scpca_portal.views.dataset import DatasetViewSet
 from scpca_portal.views.filter_options import FilterOptionsViewSet
 from scpca_portal.views.project import ProjectViewSet
 from scpca_portal.views.sample import SampleViewSet
-from scpca_portal.views.stats import StatsViewSet
+from scpca_portal.views.stats import StatsEventDimensionViewSet, StatsEventViewSet, StatsViewSet
