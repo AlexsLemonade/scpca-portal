@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from django.test import RequestFactory, TestCase
 
 from scpca_portal.enums import CCDLDatasetNames, DatasetFormats
@@ -14,12 +15,23 @@ class TestEventDimension(TestCase):
             ("key_d", "ABC"),
         ]
 
+    def get_as_pairs(
+        self, dimensions: QuerySet[EventDimension]
+    ) -> list[tuple[str, bool | int | str | None]]:
+        """
+        A helper to returns dimensions as list of key-value pair tuples.
+        """
+        return [
+            (dimension.key, dimension.value)
+            for dimension in sorted(dimensions, key=lambda d: d.key)
+        ]
+
     def test_get_or_create_from_data(self):
         EventDimension.get_or_create_from_data(self.dimension_pairs)
         dimensions = EventDimension.objects.all()
 
         self.assertEqual(dimensions.count(), len(self.dimension_pairs))
-        self.assertEqual(dimensions.as_pairs(), self.dimension_pairs)
+        self.assertEqual(self.get_as_pairs(dimensions), self.dimension_pairs)
 
     def test_get_or_create_from_data_empty(self):
         EventDimension.get_or_create_from_data([])
@@ -32,7 +44,7 @@ class TestEventDimension(TestCase):
         dimensions = EventDimension.objects.all()
 
         self.assertEqual(dimensions.count(), len(self.dimension_pairs))
-        self.assertEqual(dimensions.as_pairs(), self.dimension_pairs)
+        self.assertEqual(self.get_as_pairs(dimensions), self.dimension_pairs)
 
         # New dimension data containing already existing pairs
         new_dimension_pairs = [*self.dimension_pairs, ("new_boolean", True)]
@@ -44,7 +56,7 @@ class TestEventDimension(TestCase):
         expected_dimensions_pairs = [*self.dimension_pairs, ("new_boolean", True)]
 
         self.assertEqual(new_dimensions.count(), len(expected_dimensions_pairs))
-        self.assertEqual(new_dimensions.as_pairs(), expected_dimensions_pairs)
+        self.assertEqual(self.get_as_pairs(new_dimensions), expected_dimensions_pairs)
 
     def test_from_instance_ccdl_dataset(self):
         dataset = CCDLDatasetFactory(
@@ -66,7 +78,7 @@ class TestEventDimension(TestCase):
         ]
 
         self.assertEqual(dimensions.count(), len(expected_dimensions_pairs))
-        self.assertEqual(dimensions.as_pairs(), expected_dimensions_pairs)
+        self.assertEqual(self.get_as_pairs(dimensions), expected_dimensions_pairs)
 
     def test_from_instance_unsupported_resource(self):
         project = ProjectFactory(scpca_id="SCPCP999990")
@@ -86,7 +98,7 @@ class TestEventDimension(TestCase):
         expected_dimensions_pairs = [("http_scpca_key", "value")]
 
         self.assertEqual(dimensions.count(), len(expected_dimensions_pairs))
-        self.assertEqual(dimensions.as_pairs(), expected_dimensions_pairs)
+        self.assertEqual(self.get_as_pairs(dimensions), expected_dimensions_pairs)
 
     def test_from_request_untracked_header(self):
         request = RequestFactory().get(
@@ -117,4 +129,4 @@ class TestEventDimension(TestCase):
         ]
 
         self.assertEqual(dimensions.count(), len(expected_dimensions_pairs))
-        self.assertEqual(dimensions.as_pairs(), expected_dimensions_pairs)
+        self.assertEqual(self.get_as_pairs(dimensions), expected_dimensions_pairs)

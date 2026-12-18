@@ -1,5 +1,8 @@
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.core.management import call_command
+from django.db.models import QuerySet
 from django.test import RequestFactory, TestCase
 
 from scpca_portal import loader, metadata_parser
@@ -10,6 +13,10 @@ from scpca_portal.test import expected_values as test_data
 # - SINGLE_CELL_SINGLE_CELL_EXPERIMENT for SCPCP999990
 # - SINGLE_CELL_ANN_DATA_MERGED for SCPCP999990
 # - SINGLE_CELL_EXPERIMENT for Portal-wide Metadata
+
+
+if TYPE_CHECKING:
+    from scpca_portal.models import EventDimension
 
 
 class TestEvent(TestCase):
@@ -41,6 +48,17 @@ class TestEvent(TestCase):
         """
         return self.factory.get(f"{endpoint}{dataset_id}/", headers={**headers})
 
+    def get_as_pairs(
+        self, dimensions: QuerySet["EventDimension"]
+    ) -> list[tuple[str, bool | int | str | None]]:
+        """
+        A helper to returns dimensions as list of key-value pair tuples.
+        """
+        return [
+            (dimension.key, dimension.value)
+            for dimension in sorted(dimensions, key=lambda d: d.key)
+        ]
+
     def test_create_event_ccdl_dataset_single_cell_experiment_project(self):
         dataset_data = test_data.CCDLDatasetSingleCellSingleCellExperimentSCPCP999990
         dataset, _ = CCDLDataset.get_or_find(dataset_data.CCDL_NAME, dataset_data.PROJECT_ID)
@@ -60,7 +78,7 @@ class TestEvent(TestCase):
 
         self.assertEqual(event.resource_type, "CCDLDataset")
         self.assertEqual(event.resource_id, dataset.id)
-        self.assertEqual(event.dimensions.as_pairs(), expected_dimensions)
+        self.assertEqual(self.get_as_pairs(event.dimensions.all()), expected_dimensions)
 
     def test_create_event_ccdl_dataset_ann_data_project_merged(self):
         dataset_data = test_data.CCDLDatasetSingleCellAnndataMergedSCPCP999990
@@ -81,7 +99,7 @@ class TestEvent(TestCase):
 
         self.assertEqual(event.resource_type, "CCDLDataset")
         self.assertEqual(event.resource_id, dataset.id)
-        self.assertEqual(event.dimensions.as_pairs(), expected_dimensions)
+        self.assertEqual(self.get_as_pairs(event.dimensions.all()), expected_dimensions)
 
     def test_create_event_ccdl_dataset_all_metadata_portal_wide(self):
         dataset_data = test_data.CCDLDatasetAllMetadata
@@ -102,4 +120,4 @@ class TestEvent(TestCase):
 
         self.assertEqual(event.resource_type, "CCDLDataset")
         self.assertEqual(event.resource_id, dataset.id)
-        self.assertEqual(event.dimensions.as_pairs(), expected_dimensions)
+        self.assertEqual(self.get_as_pairs(event.dimensions.all()), expected_dimensions)
