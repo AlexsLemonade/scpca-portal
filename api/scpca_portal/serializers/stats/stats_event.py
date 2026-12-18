@@ -2,7 +2,10 @@ from rest_framework import serializers
 
 from scpca_portal.models import Event
 
-from .stats_event_dimension import StatsEventDimensionLeafSerializer
+from .stats_event_dimension import (
+    StatsEventDimensionDetailSerializer,
+    StatsEventDimensionLeafSerializer,
+)
 
 
 class StatsEventLeafSerializer(serializers.ModelSerializer):
@@ -24,4 +27,4 @@ class StatsEventSerializer(StatsEventLeafSerializer):
 
 
 class StatsEventDetailSerializer(StatsEventSerializer):
-    pass
+    dimensions = StatsEventDimensionDetailSerializer(many=True, read_only=True)
