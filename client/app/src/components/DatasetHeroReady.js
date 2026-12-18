@@ -21,7 +21,9 @@ export const DatasetHeroReady = ({ dataset }) => {
   // Set download link if token is available on component mount
   useEffect(() => {
     const asyncFetch = async () => {
-      const downloadRequest = await api.datasets.get(dataset.id, token)
+      const downloadRequest = await api.datasets.get(dataset.id, {
+        headers: { token }
+      })
       if (downloadRequest.isOk) {
         setDownloadableDataset(downloadRequest.response)
       }

@@ -1,9 +1,8 @@
-import { getAPIUrl } from 'helpers/getAPIUrl'
-import { request } from 'helpers/request'
+import { apiRequest } from 'api/apiRequest'
 
 const options = {
   projects: {
-    get: () => request(getAPIUrl('project-options'))
+    get: () => apiRequest.get('project-options')
   }
 }
 

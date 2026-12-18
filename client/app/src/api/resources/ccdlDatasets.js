@@ -1,10 +1,8 @@
-import { getAPIUrl } from 'helpers/getAPIUrl'
-import { request } from 'helpers/request'
+import { apiRequest } from 'api/apiRequest'
 
 const ccdlDatasets = {
-  get: (id, authorization) =>
-    request(getAPIUrl(`ccdl-datasets/${id}`), { authorization }), // token required for file downloads
-  list: (query) => request(getAPIUrl('ccdl-datasets', query))
+  get: (id, options) => apiRequest.get(`ccdl-datasets/${id}`, options), // token required for file downloads
+  list: (query) => apiRequest.get('ccdl-datasets', { query })
 }
 
 export default ccdlDatasets

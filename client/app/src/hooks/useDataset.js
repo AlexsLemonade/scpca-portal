@@ -48,7 +48,9 @@ export const useDataset = () => {
   }
 
   const get = async (dataset, downloadToken = '') => {
-    const datasetRequest = await api.datasets.get(dataset.id, downloadToken)
+    const datasetRequest = await api.datasets.get(dataset.id, {
+      headers: { token: downloadToken }
+    })
 
     if (!datasetRequest.isOk) {
       setErrors(getErrorMessage(datasetRequest.status))
@@ -110,7 +112,9 @@ export const useDataset = () => {
   }
 
   const update = async (dataset) => {
-    const datasetRequest = await api.datasets.update(dataset.id, dataset, token)
+    const datasetRequest = await api.datasets.update(dataset, {
+      headers: { token }
+    })
 
     if (!datasetRequest.isOk) {
       setErrors(getErrorMessage(datasetRequest.status))

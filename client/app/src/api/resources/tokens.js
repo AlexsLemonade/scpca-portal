@@ -1,18 +1,9 @@
-import { getAPIUrl } from 'helpers/getAPIUrl'
-import { request } from 'helpers/request'
+import { apiRequest } from 'api/apiRequest'
 
 const apiToken = {
-  create: (token) =>
-    request(getAPIUrl(`tokens`), {
-      method: 'POST',
-      body: JSON.stringify(token)
-    }),
-  get: (authorization) => request(getAPIUrl(`tokens/${authorization}`)),
-  update: (authorization, token) =>
-    request(getAPIUrl(`tokens/${authorization}`), {
-      method: 'PUT',
-      body: JSON.stringify(token)
-    })
+  create: (body) => apiRequest.post('tokens', { body }),
+  get: (id) => apiRequest.get(`tokens/${id}`),
+  update: (body) => apiRequest.put(`tokens/${body.id}`, { body })
 }
 
 export default apiToken

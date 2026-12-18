@@ -1,21 +1,10 @@
-import { getAPIUrl } from 'helpers/getAPIUrl'
-import { request } from 'helpers/request'
+import { apiRequest } from 'api/apiRequest'
 
 const datasets = {
-  create: (body, authorization) =>
-    request(getAPIUrl(`datasets`), {
-      method: 'POST',
-      authorization,
-      body: JSON.stringify(body)
-    }),
-  get: (id, authorization) =>
-    request(getAPIUrl(`datasets/${id}`), { authorization }), // token required for file downloads
-  update: (id, body, authorization) =>
-    request(getAPIUrl(`datasets/${id}`), {
-      method: 'PUT',
-      authorization,
-      body: JSON.stringify(body)
-    })
+  create: (body, options) => apiRequest.post('datasets', { ...options, body }),
+  get: (id, options) => apiRequest.get(`datasets/${id}`, options), // token required for file downloads
+  update: (body, options) =>
+    apiRequest.put(`datasets/${body.id}`, { ...options, body })
 }
 
 export default datasets
