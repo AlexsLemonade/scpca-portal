@@ -2,7 +2,9 @@ from typing import Any
 
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
-from django.db.models import QuerySet
+from django.db.models import Exists, OuterRef, Q, QuerySet
+from rest_framework.pagination import LimitOffsetPagination
+from rest_framework.settings import api_settings
 
 import django_filters
 from django_filters import rest_framework as filters
@@ -35,6 +37,58 @@ class ArrayFieldContainsFilter(django_filters.BaseInFilter, django_filters.CharF
         for term in value:
             qs = qs.filter(**{f"{self.field_name}__icontains": term.strip()})
         return qs
+
+
+# Custom FilterSet mixin for dynamic key-value pairs stored on a related model
+class RelatedKeyValueFilterMixin:
+    """
+    Treats dynamic query params as key-value pairs on a related model(e.g., ?a=abc&has_b=true)
+    Each pair must match the same related record without duplicates, and multiple pairs are ANDed.
+    Subclasses must define and implement:
+    - key_value_relation: relation name on the filtered model
+    - key_field: the field containing the dynamic param names on the relation model
+    - get_value_q :to match the raw query param value against the related model's value columns
+
+    NOTE: Must precede the FilterSet class in the bases to override filter_queryset.
+    """
+
+    key_value_relation = ""
+    key_field = ""
+
+    # Pagination and ordering params are reserved and should not be interpreted as dynamic keys.
+    RESERVED_PARAMS = {
+        LimitOffsetPagination.limit_query_param,
+        LimitOffsetPagination.offset_query_param,
+        api_settings.ORDERING_PARAM,
+    }
+
+    def get_value_q(self, value: str) -> Q:
+        """
+        Transform the incoming value string into a database condition.
+        """
+        raise NotImplementedError
+
+    def filter_queryset(self, queryset: QuerySet) -> QuerySet:
+        queryset = super().filter_queryset(queryset)
+        # Retrieve the related_name defined in the filtered model's relationship field
+        relation = queryset.model._meta.get_field(self.key_value_relation)
+        # Reverse relationship lookup from the related model back to the filtered model
+        outer_lookup = relation.remote_field.name
+        # Identify dynamic params
+        keys = self.data.keys() - self.filters.keys() - self.RESERVED_PARAMS
+        for key in keys:
+            for value in self.data.getlist(key):
+                # Exists subquery keeps key and value on the same related record
+                queryset = queryset.filter(
+                    Exists(
+                        relation.related_model.objects.filter(
+                            self.get_value_q(value),
+                            **{self.key_field: key, outer_lookup: OuterRef("pk")},
+                        )
+                    )
+                )
+
+        return queryset
 
 
 # FilterSet Factory
