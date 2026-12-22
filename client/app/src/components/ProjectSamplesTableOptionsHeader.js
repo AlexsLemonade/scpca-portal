@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Box, CheckBox, Text } from 'grommet'
 import { config } from 'config'
+import { scpcaIntents } from 'config/scpcaHeaders'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { useMyDataset } from 'hooks/useMyDataset'
 import { useProjectSamplesTable } from 'hooks/useProjectSamplesTable'
 import { useResponsive } from 'hooks/useResponsive'
@@ -139,11 +141,13 @@ export const ProjectSamplesTableOptionsHeader = ({
       >
         <Text size="large">{title}</Text>
         {!readOnly && (
-          <DatasetSaveAndGoBackButton
-            project={project}
-            includeBulk={includeBulk}
-            includeMerge={includeMerge}
-          />
+          <ScPCAAnalyticsContextProvider intent={scpcaIntents.SAVE_DATASET}>
+            <DatasetSaveAndGoBackButton
+              project={project}
+              includeBulk={includeBulk}
+              includeMerge={includeMerge}
+            />
+          </ScPCAAnalyticsContextProvider>
         )}
       </Box>
       <Box
