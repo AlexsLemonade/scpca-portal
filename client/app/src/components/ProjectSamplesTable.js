@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { api } from 'api'
 import { config } from 'config'
 import { allModalities } from 'config/datasets'
+import { scpcaIntents } from 'config/scpcaHeaders'
 import { keys } from 'config/translations'
 import { Box, Text } from 'grommet'
 import { Download as DownloadIcon } from 'grommet-icons'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { useCCDLDatasetDownloadModalContext } from 'hooks/useCCDLDatasetDownloadModalContext'
 import { useDataset } from 'hooks/useDataset'
 import { useMyDataset } from 'hooks/useMyDataset'
@@ -234,11 +236,13 @@ export const ProjectSamplesTable = ({ stickies = 3, children }) => {
     <>
       {canAdd && (
         <Box direction="row" justify="end">
-          <DatasetAddSamplesModal
-            project={project}
-            samples={samples}
-            disabled={disableAddToDatasetModal}
-          />
+          <ScPCAAnalyticsContextProvider intent={scpcaIntents.ADD_TO_DATASET}>
+            <DatasetAddSamplesModal
+              project={project}
+              samples={samples}
+              disabled={disableAddToDatasetModal}
+            />
+          </ScPCAAnalyticsContextProvider>
         </Box>
       )}
       <Table

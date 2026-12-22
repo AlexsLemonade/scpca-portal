@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { useResponsive } from 'hooks/useResponsive'
 import { config } from 'config'
+import { scpcaIntents } from 'config/scpcaHeaders'
 import { keys } from 'config/translations'
 import { Box, Grid, Text } from 'grommet'
 import { useMyDataset } from 'hooks/useMyDataset'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { capitalize } from 'helpers/capitalize'
 import { getReadable } from 'helpers/getReadable'
 import { Badge } from 'components/Badge'
@@ -63,7 +65,9 @@ export const ProjectHeader = ({ project, linked = false }) => {
           pad={{ top: responsive('medium', 'none') }}
         >
           <Box align="center" gap="small">
-            <DatasetAddProjectModal project={project} />
+            <ScPCAAnalyticsContextProvider intent={scpcaIntents.ADD_TO_DATASET}>
+              <DatasetAddProjectModal project={project} />
+            </ScPCAAnalyticsContextProvider>
             <CCDLDatasetDownloadModal label="Download Now" secondary />
             {project.has_bulk_rna_seq && (
               <Pill

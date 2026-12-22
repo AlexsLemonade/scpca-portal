@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Box, Text } from 'grommet'
 import { api } from 'api'
+import { scpcaIntents } from 'config/scpcaHeaders'
 import { ProjectSamplesTableContextProvider } from 'contexts/ProjectSamplesTableContext'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { useRouter } from 'next/router'
 import { useScrollRestore } from 'hooks/useScrollRestore'
 import { useMyDataset } from 'hooks/useMyDataset'
@@ -77,11 +79,13 @@ export const ViewEditSamples = ({ project }) => {
         </Box>
         <ProjectSamplesTable>
           <Box direction="row" justify="end" margin={{ vertical: 'medium' }}>
-            <DatasetSaveAndGoBackButton
-              project={project}
-              includeBulk={includeBulk}
-              includeMerge={includeMerge}
-            />
+            <ScPCAAnalyticsContextProvider intent={scpcaIntents.SAVE_DATASET}>
+              <DatasetSaveAndGoBackButton
+                project={project}
+                includeBulk={includeBulk}
+                includeMerge={includeMerge}
+              />
+            </ScPCAAnalyticsContextProvider>
           </Box>
         </ProjectSamplesTable>
       </ProjectSamplesTableContextProvider>

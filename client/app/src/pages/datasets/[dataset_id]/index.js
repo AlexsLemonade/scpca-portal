@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Box } from 'grommet'
 import { api } from 'api'
+import { scpcaIntents } from 'config/scpcaHeaders'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { useScrollRestore } from 'hooks/useScrollRestore'
 import { useDataset } from 'hooks/useDataset'
 import { useMyDataset } from 'hooks/useMyDataset'
@@ -65,7 +67,11 @@ const Dataset = ({ dataset: initialDataset }) => {
       <Box pad={responsive({ horizontal: 'medium' })} fill>
         <Box margin={{ bottom: 'large' }}>
           <DatasetSummary titleSize="xlarge" dataset={dataset}>
-            <DatasetMoveSamplesModal dataset={dataset} />
+            <ScPCAAnalyticsContextProvider
+              intent={scpcaIntents.MOVE_TO_DATASET}
+            >
+              <DatasetMoveSamplesModal dataset={dataset} />
+            </ScPCAAnalyticsContextProvider>
           </DatasetSummary>
         </Box>
         <Box margin={{ bottom: 'large' }}>

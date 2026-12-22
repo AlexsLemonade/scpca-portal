@@ -5,8 +5,10 @@ import { useMyDataset } from 'hooks/useMyDataset'
 import { useResponsive } from 'hooks/useResponsive'
 import { CCDLDatasetDownloadModalContextProvider } from 'contexts/CCDLDatasetDownloadModalContext'
 import { ProjectSamplesTableContextProvider } from 'contexts/ProjectSamplesTableContext'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { api } from 'api'
 import { allModalities } from 'config/datasets'
+import { scpcaIntents } from 'config/scpcaHeaders'
 import { keys } from 'config/translations'
 import { differenceArray } from 'helpers/differenceArray'
 import { getReadable } from 'helpers/getReadable'
@@ -214,11 +216,15 @@ const Project = ({ project, ccdlDatasets }) => {
                         justify="end"
                         margin={{ vertical: 'medium' }}
                       >
-                        <DatasetAddSamplesModal
-                          project={project}
-                          samples={project.samples}
-                          disabled={disableAddToDatasetModal}
-                        />
+                        <ScPCAAnalyticsContextProvider
+                          intent={scpcaIntents.ADD_TO_DATASET}
+                        >
+                          <DatasetAddSamplesModal
+                            project={project}
+                            samples={project.samples}
+                            disabled={disableAddToDatasetModal}
+                          />
+                        </ScPCAAnalyticsContextProvider>
                       </Box>
                     </ProjectSamplesTable>
                   </ProjectSamplesTableContextProvider>

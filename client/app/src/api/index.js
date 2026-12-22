@@ -11,8 +11,6 @@ import stats from './resources/stats'
 // To send headers from another resource method, add `options` to it and pass it through to apiRequest,
 // as is done with the methods above.
 
-// TODO: Extend this into a factory (e.g. `createAPI(defaults)`) once there's a caller
-// that needs default values, such as the analytics hook in #2183.
 export const api = {
   ccdlDatasets,
   datasets,

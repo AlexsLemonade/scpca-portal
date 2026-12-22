@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Anchor, Box, Grid, Heading, Paragraph, Text, TextInput } from 'grommet'
 import { config } from 'config'
+import { scpcaIntents } from 'config/scpcaHeaders'
 import { api } from 'api'
 import { useCopyToClipboard } from 'hooks/useCopyToClipboard'
 import { useScPCAPortal } from 'hooks/useScPCAPortal'
+import { useScPCAAnalytics } from 'hooks/useScPCAAnalytics'
 import { useResponsive } from 'hooks/useResponsive'
 import { Button } from 'components/Button'
 import { Modal, ModalBody } from 'components/Modal'
@@ -44,6 +46,7 @@ export const DatasetCopyLinkButton = ({ dataset }) => {
 
   const [, copyText] = useCopyToClipboard()
   const { token } = useScPCAPortal()
+  const { scpcaHeaders } = useScPCAAnalytics()
 
   const isCCDL = !!dataset?.ccdl_name
   const isDisabled = !dataset?.computed_file
@@ -66,9 +69,10 @@ export const DatasetCopyLinkButton = ({ dataset }) => {
 
   useEffect(() => {
     const asyncFetch = async () => {
+      const headers = { ...scpcaHeaders, intent: scpcaIntents.COPY_LINK, token }
       const downloadRequest = isCCDL
-        ? await api.ccdlDatasets.get(dataset.id, { headers: { token } })
-        : await api.datasets.get(dataset.id, { headers: { token } })
+        ? await api.ccdlDatasets.get(dataset.id, { headers })
+        : await api.datasets.get(dataset.id, { headers })
       if (downloadRequest.isOk) {
         setDownloadLink(downloadRequest.response.download_url)
       }

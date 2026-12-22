@@ -1,5 +1,7 @@
 import React from 'react'
 import { Box, Text } from 'grommet'
+import { scpcaIntents } from 'config/scpcaHeaders'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { DatasetProjectCard } from 'components/DatasetProjectCard'
 import { DatasetRemoveAllModal } from 'components/DatasetRemoveAllModal'
 
@@ -21,17 +23,25 @@ export const DatasetProjectSummary = ({ dataset, readOnly = false }) => {
         </Text>
         {canRemoveAll && (
           <Box>
-            <DatasetRemoveAllModal />
+            <ScPCAAnalyticsContextProvider
+              intent={scpcaIntents.REMOVE_FROM_DATASET}
+            >
+              <DatasetRemoveAllModal />
+            </ScPCAAnalyticsContextProvider>
           </Box>
         )}
       </Box>
       {projectKeys.sort().map((pId) => (
         <Box margin={{ bottom: 'large' }} key={pId}>
-          <DatasetProjectCard
-            dataset={dataset}
-            projectId={pId}
-            readOnly={readOnly}
-          />
+          <ScPCAAnalyticsContextProvider
+            intent={scpcaIntents.REMOVE_FROM_DATASET}
+          >
+            <DatasetProjectCard
+              dataset={dataset}
+              projectId={pId}
+              readOnly={readOnly}
+            />
+          </ScPCAAnalyticsContextProvider>
         </Box>
       ))}
     </Box>

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Box, Text } from 'grommet'
+import { scpcaIntents } from 'config/scpcaHeaders'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { useScrollRestore } from 'hooks/useScrollRestore'
 import { useMyDataset } from 'hooks/useMyDataset'
 import { useResponsive } from 'hooks/useResponsive'
@@ -84,7 +86,11 @@ const Download = () => {
               )}
             </Box>
             <Box>
-              <DatasetProcessModal onRedirecting={setRedirecting} />
+              <ScPCAAnalyticsContextProvider
+                intent={scpcaIntents.PROCESS_DATASET}
+              >
+                <DatasetProcessModal onRedirecting={setRedirecting} />
+              </ScPCAAnalyticsContextProvider>
               <Text weight="bold">
                 Uncompressed size:{' '}
                 {formatBytes(myDataset.estimated_size_in_bytes)}
