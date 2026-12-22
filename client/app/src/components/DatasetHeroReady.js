@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Box, Grid, Heading, Paragraph, Text } from 'grommet'
 import { useScPCAPortal } from 'hooks/useScPCAPortal'
 import { useAnalytics } from 'hooks/useAnalytics'
+import { useScPCAAnalytics } from 'hooks/useScPCAAnalytics'
 import { useResponsive } from 'hooks/useResponsive'
 import { api } from 'api'
+import { scpcaIntents } from 'config/scpcaHeaders'
 import { formatBytes } from 'helpers/formatBytes'
 import { getDateISO } from 'helpers/getDateISO'
 import { Button } from 'components/Button'
@@ -15,26 +17,18 @@ export const DatasetHeroReady = ({ dataset }) => {
   const { responsive } = useResponsive()
   const { email, token, surveyListForm } = useScPCAPortal()
   const { trackDataset } = useAnalytics()
-
-  const [downloadableDataset, setDownloadableDataset] = useState(null)
-
-  // Set download link if token is available on component mount
-  useEffect(() => {
-    const asyncFetch = async () => {
-      const downloadRequest = await api.datasets.get(dataset.id, {
-        headers: { token }
-      })
-      if (downloadRequest.isOk) {
-        setDownloadableDataset(downloadRequest.response)
-      }
-    }
-
-    if (token) asyncFetch()
-  }, [token])
+  const { scpcaHeaders } = useScPCAAnalytics()
 
   const isDownloadDisabled = !token || !dataset.computed_file
 
-  const handleDownload = () => {
+  // Get the download link on click
+  const handleDownload = async () => {
+    const downloadRequest = await api.datasets.get(dataset.id, {
+      headers: { ...scpcaHeaders, intent: scpcaIntents.DOWNLOAD, token }
+    })
+    if (!downloadRequest.isOk) return
+
+    const downloadableDataset = downloadRequest.response
     trackDataset(downloadableDataset)
     surveyListForm.submit({ email, scpca_last_download_date: getDateISO() })
     window.open(downloadableDataset.download_url)
