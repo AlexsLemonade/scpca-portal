@@ -2,6 +2,7 @@ import { useRouter } from 'next/router'
 import React, { createContext, useEffect, useState } from 'react'
 import { useScPCAPortal } from 'hooks/useScPCAPortal'
 import { useAnalytics } from 'hooks/useAnalytics'
+import { useScPCAAnalytics } from 'hooks/useScPCAAnalytics'
 import { api } from 'api'
 import { getDateISO } from 'helpers/getDateISO'
 import { filterPartialObject } from 'helpers/filterPartialObject'
@@ -11,6 +12,7 @@ import { getReadableOptions } from 'helpers/getReadableOptions'
 import { sortOnKeyByOrder } from 'helpers/sortOnKeyByOrder'
 import { formatOrder, modalityOrder } from 'config/ccdlDatasets'
 import { ccdlNames } from 'config/ccdlDatasets'
+import { scpcaIntents } from 'config/scpcaHeaders'
 
 export const CCDLDatasetDownloadModalContext = createContext({})
 
@@ -21,6 +23,7 @@ export const CCDLDatasetDownloadModalContextProvider = ({
 }) => {
   const { email, token, createToken, surveyListForm } = useScPCAPortal()
   const { trackDataset } = useAnalytics()
+  const { scpcaHeaders } = useScPCAAnalytics()
 
   const [showing, setShowing] = useState(false)
 
@@ -204,7 +207,7 @@ export const CCDLDatasetDownloadModalContextProvider = ({
   useEffect(() => {
     const asyncFetch = async () => {
       const downloadRequest = await api.ccdlDatasets.get(selectedDataset.id, {
-        headers: { token }
+        headers: { ...scpcaHeaders, intent: scpcaIntents.DOWNLOAD, token }
       })
       if (downloadRequest.isOk) {
         trackDataset(selectedDataset)
