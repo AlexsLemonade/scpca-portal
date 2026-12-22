@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { MyDatasetContext } from 'contexts/MyDatasetContext'
 import { useScPCAPortal } from 'hooks/useScPCAPortal'
+import { useScPCAAnalytics } from 'hooks/useScPCAAnalytics'
 import { api } from 'api'
 import { allModalities } from 'config/datasets'
 import { differenceArray } from 'helpers/differenceArray'
@@ -9,6 +10,7 @@ import { uniqueArray } from 'helpers/uniqueArray'
 
 export const useDataset = () => {
   const { token, email, setEmail } = useScPCAPortal()
+  const { scpcaHeaders } = useScPCAAnalytics()
   const { errors, setErrors } = useContext(MyDatasetContext) // TODO: Removed once error handling is finalized
 
   const getErrorMessage = (statusCode) => {
@@ -36,7 +38,9 @@ export const useDataset = () => {
       return null
     }
 
-    const datasetRequest = await api.datasets.create(dataset)
+    const datasetRequest = await api.datasets.create(dataset, {
+      headers: scpcaHeaders
+    })
 
     if (!datasetRequest.isOk) {
       setErrors(getErrorMessage(datasetRequest.status))
@@ -96,11 +100,10 @@ export const useDataset = () => {
       return null
     }
 
-    const datasetRequest = await api.datasets.create({
-      ...dataset,
-      email,
-      start: true
-    })
+    const datasetRequest = await api.datasets.create(
+      { ...dataset, email, start: true },
+      { headers: scpcaHeaders }
+    )
 
     if (!datasetRequest.isOk) {
       setErrors(getErrorMessage(datasetRequest.status))
@@ -113,7 +116,7 @@ export const useDataset = () => {
 
   const update = async (dataset) => {
     const datasetRequest = await api.datasets.update(dataset, {
-      headers: { token }
+      headers: { ...scpcaHeaders, token }
     })
 
     if (!datasetRequest.isOk) {
