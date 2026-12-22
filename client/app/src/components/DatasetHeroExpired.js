@@ -1,5 +1,7 @@
 import React from 'react'
 import { Box, Grid, Heading, Paragraph } from 'grommet'
+import { scpcaIntents } from 'config/scpcaHeaders'
+import { ScPCAAnalyticsContextProvider } from 'contexts/ScPCAAnalyticsContext'
 import { useResponsive } from 'hooks/useResponsive'
 import { DatasetRegenerateModal } from 'components/DatasetRegenerateModal'
 import { Link } from 'components/Link'
@@ -36,7 +38,11 @@ export const DatasetHeroExpired = ({ dataset }) => {
           direction={responsive('column', 'row')}
           margin={{ bottom: 'small' }}
         >
-          <DatasetRegenerateModal dataset={dataset} />
+          <ScPCAAnalyticsContextProvider
+            intent={scpcaIntents.REGENERATE_DATASET}
+          >
+            <DatasetRegenerateModal dataset={dataset} />
+          </ScPCAAnalyticsContextProvider>
         </Box>
         <InfoText
           label={
