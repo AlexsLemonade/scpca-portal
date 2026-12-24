@@ -206,11 +206,11 @@ def delete_output_file(bucket: str, key: str) -> bool:
     return True
 
 
-def upload_output_file(key: str) -> bool:
+def upload_output_file(bucket: str, key: str) -> bool:
     """Upload a computed file to S3 using the AWS CLI tool."""
 
     local_path = settings.OUTPUT_DATA_PATH / key
-    aws_path = f"s3://{settings.AWS_S3_OUTPUT_BUCKET_NAME}/{key}"
+    aws_path = f"s3://{bucket}/{key}"
     command_parts = ["aws", "s3", "cp", local_path, aws_path]
 
     logger.info(f"Uploading Computed File {key}")
