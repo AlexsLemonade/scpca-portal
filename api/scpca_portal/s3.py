@@ -223,7 +223,7 @@ def upload_output_file(bucket: str, key: str) -> bool:
     return True
 
 
-def tag_output_file(key: str, tags: Dict[str, str]) -> bool:
+def tag_output_file(bucket: str, key: str, tags: Dict[str, str]) -> bool:
     """Apply tags to the output file for S3 Lifecycle Policy Rule."""
 
     if not tags:
@@ -234,9 +234,7 @@ def tag_output_file(key: str, tags: Dict[str, str]) -> bool:
     tag_set = {"TagSet": [{"Key": k, "Value": v} for k, v in tags.items()]}
 
     try:
-        aws_s3.put_object_tagging(
-            Bucket=settings.AWS_S3_OUTPUT_BUCKET_NAME, Key=key, Tagging=tag_set
-        )
+        aws_s3.put_object_tagging(Bucket=bucket, Key=key, Tagging=tag_set)
     except Exception as error:
         logger.error(f"Failed to tag computed file {key} due to the following error:\n\t{error}")
         return False
