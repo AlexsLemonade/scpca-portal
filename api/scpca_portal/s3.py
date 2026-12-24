@@ -97,14 +97,13 @@ def list_bucket_objects(bucket: str, excluded_key_substrings: List[str] = []) ->
     return _remove_listed_directories(bucket_objects)
 
 
-def list_files_by_suffix(suffix: str, dir_path: str = "") -> List[Path]:
+def list_files_by_suffix(bucket: str, suffix: str, dir_path: str = "") -> List[Path]:
     """
-    Lists all objects in the input bucket at the location of the passed directory path,
+    Lists all objects in the passed bucket at the location of the passed directory path,
     then returns a sorted list of all paths matching the passed suffix.
     """
     command_inputs = ["aws", "s3api", "list-objects", "--output", "json", "--delimiter", "/"]
 
-    bucket = settings.AWS_S3_INPUT_BUCKET_NAME
     prefix = ""
     if "/" in bucket:
         bucket, prefix = bucket.split("/", 1)
