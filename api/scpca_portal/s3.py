@@ -139,10 +139,8 @@ def list_files_by_suffix(bucket: str, suffix: str, dir_path: str = "") -> List[P
     return sorted(Path(bucket_object["s3_key"]) for bucket_object in bucket_objects)
 
 
-def check_file_exists(key: str) -> bool:
+def check_file_exists(bucket: str, key: str) -> bool:
     command_parts = ["aws", "s3api", "head-object"]
-
-    bucket = settings.AWS_S3_INPUT_BUCKET_NAME
 
     if "/" in bucket:
         bucket, prefix = bucket.split("/", 1)

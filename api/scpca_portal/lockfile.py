@@ -12,7 +12,7 @@ LOCKFILE_FILE_SUFFIX = "lock"
 
 def get_is_locked_project(project_id: str) -> bool:
     project_lockfile = f"{project_id}.{LOCKFILE_FILE_SUFFIX}"
-    return s3.check_file_exists(project_lockfile)
+    return s3.check_file_exists(settings.AWS_S3_INPUT_BUCKET_NAME, project_lockfile)
 
 
 def get_locked_project_ids() -> List[str]:
