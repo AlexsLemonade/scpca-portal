@@ -268,5 +268,5 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
     def purge(self, delete_from_s3: bool = False) -> None:
         """Purges a computed file, optionally deleting it from S3."""
         if delete_from_s3:
-            s3.delete_output_file(self.s3_key)
+            s3.delete_output_file(settings.AWS_S3_OUTPUT_BUCKET_NAME, self.s3_key)
         self.delete()

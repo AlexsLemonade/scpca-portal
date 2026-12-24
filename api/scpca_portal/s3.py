@@ -192,10 +192,10 @@ def download_files(bucket: str, original_files: QuerySet[OriginalFile]) -> bool:
     return True
 
 
-def delete_output_file(key: str) -> bool:
+def delete_output_file(bucket: str, key: str) -> bool:
     """Delete file a remote file hosted on s3."""
     try:
-        aws_s3.delete_object(Bucket=settings.AWS_S3_OUTPUT_BUCKET_NAME, Key=key)
+        aws_s3.delete_object(Bucket=bucket, Key=key)
     except Exception:
         logger.exception(
             "Failed to delete S3 object for Computed File.",
