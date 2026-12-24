@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 from datetime import datetime
 from typing import List
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils.timezone import make_aware
 
@@ -50,7 +51,9 @@ class Command(BaseCommand):
         locked_project_ids = lockfile.get_locked_project_ids()
         Project.lock_projects(locked_project_ids)
 
-        bucket_objects = s3.list_bucket_objects(excluded_key_substrings=locked_project_ids)
+        bucket_objects = s3.list_bucket_objects(
+            settings.AWS_S3_INPUT_BUCKET_NAME, excluded_key_substrings=locked_project_ids
+        )
 
         logger.info("Syncing database...")
         sync_timestamp = make_aware(datetime.now())

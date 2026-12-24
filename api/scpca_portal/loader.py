@@ -16,7 +16,7 @@ def download_projects_metadata() -> None:
         is_metadata=True, project_id__isnull=True
     ).first()
 
-    s3.download_files([projects_metadata_file])
+    s3.download_files(settings.AWS_S3_INPUT_BUCKET_NAME, [projects_metadata_file])
 
 
 def download_projects_related_metadata(filter_on_project_ids: List[str]) -> None:
@@ -28,7 +28,9 @@ def download_projects_related_metadata(filter_on_project_ids: List[str]) -> None
     metadata_original_files = filter_on_projects_files.filter(is_metadata=True)
     bulk_original_files = filter_on_projects_files.filter(is_bulk=True)
 
-    s3.download_files(metadata_original_files | bulk_original_files)
+    s3.download_files(
+        settings.AWS_S3_INPUT_BUCKET_NAME, metadata_original_files | bulk_original_files
+    )
 
 
 def _can_process_project(project_metadata: Dict[str, Any], submitter_whitelist: Set[str]) -> bool:

@@ -99,23 +99,21 @@ class DatasetJobProcessor(JobProcessorABC):
         notifications.send_computed_file_tagging_error_email(self.job)
 
     def upload_new_computed_file(self) -> None:
+        bucket = settings.AWS_S3_OUTPUT_BUCKET_NAME
         key = self.job.dataset.computed_file.s3_key
-        if not s3.upload_output_file(key):
-            # TODO: should we refactor S3 errors to not accept bucket,
-            # but to just grab it from the config input bucket value?
-            raise S3UploadError(key, settings.AWS_S3_OUTPUT_BUCKET_NAME)
+        if not s3.upload_output_file(bucket, key):
+            raise S3UploadError(key, bucket)
 
     def tag_new_computed_file(self) -> None:
+        bucket = settings.AWS_S3_OUTPUT_BUCKET_NAME
         key = self.job.dataset.computed_file.s3_key
         tags = self.job.dataset.s3_upload_tags
 
         if not tags:
             return
 
-        if not s3.tag_output_file(key, tags):
-            # TODO: should we refactor S3 errors to not accept bucket,
-            # but to just grab it from the config input bucket value?
-            raise S3TaggingError(key, settings.AWS_S3_OUTPUT_BUCKET_NAME, tags)
+        if not s3.tag_output_file(bucket, key, tags):
+            raise S3TaggingError(key, bucket, tags)
 
     def clean_up_local_computed_file(self) -> None:
         self.job.dataset.computed_file.clean_up_local_computed_file()

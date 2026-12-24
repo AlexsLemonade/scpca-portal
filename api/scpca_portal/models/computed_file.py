@@ -177,7 +177,10 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
 
         dataset_original_files = dataset.original_files
         for project in dataset.projects:
-            s3.download_files(dataset_original_files.filter(project_id=project.scpca_id))
+            s3.download_files(
+                settings.AWS_S3_INPUT_BUCKET_NAME,
+                dataset_original_files.filter(project_id=project.scpca_id),
+            )
             if dataset.is_locked:
                 raise DatasetLockedProjectError(dataset)
 
@@ -235,7 +238,9 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
         if not self.s3_key:
             return None
 
-        return s3.generate_pre_signed_link(download_filename, self.s3_key)
+        return s3.generate_pre_signed_link(
+            settings.AWS_S3_OUTPUT_BUCKET_NAME, download_filename, self.s3_key
+        )
 
     @property
     def download_filename(self) -> str:
@@ -248,7 +253,9 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
     def download_url(self) -> str | None:
         """A temporary URL from which the file can be downloaded."""
         if self.s3_key:
-            return s3.generate_pre_signed_link(self.download_filename, self.s3_key)
+            return s3.generate_pre_signed_link(
+                settings.AWS_S3_OUTPUT_BUCKET_NAME, self.download_filename, self.s3_key
+            )
 
     @property
     def zip_file_path(self) -> Path:
@@ -261,5 +268,5 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
     def purge(self, delete_from_s3: bool = False) -> None:
         """Purges a computed file, optionally deleting it from S3."""
         if delete_from_s3:
-            s3.delete_output_file(self.s3_key)
+            s3.delete_output_file(settings.AWS_S3_OUTPUT_BUCKET_NAME, self.s3_key)
         self.delete()
