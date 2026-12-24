@@ -244,11 +244,11 @@ def tag_output_file(key: str, tags: Dict[str, str]) -> bool:
     return True
 
 
-def generate_pre_signed_link(filename: str, key: str) -> str:
+def generate_pre_signed_link(bucket: str, filename: str, key: str) -> str:
     return aws_s3.generate_presigned_url(
         ClientMethod="get_object",
         Params={
-            "Bucket": settings.AWS_S3_OUTPUT_BUCKET_NAME,
+            "Bucket": bucket,
             "Key": key,
             "ResponseContentDisposition": (f"attachment; filename = {filename}"),
         },

@@ -238,7 +238,9 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
         if not self.s3_key:
             return None
 
-        return s3.generate_pre_signed_link(download_filename, self.s3_key)
+        return s3.generate_pre_signed_link(
+            settings.AWS_S3_OUTPUT_BUCKET_NAME, download_filename, self.s3_key
+        )
 
     @property
     def download_filename(self) -> str:
@@ -251,7 +253,9 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
     def download_url(self) -> str | None:
         """A temporary URL from which the file can be downloaded."""
         if self.s3_key:
-            return s3.generate_pre_signed_link(self.download_filename, self.s3_key)
+            return s3.generate_pre_signed_link(
+                settings.AWS_S3_OUTPUT_BUCKET_NAME, self.download_filename, self.s3_key
+            )
 
     @property
     def zip_file_path(self) -> Path:
