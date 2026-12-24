@@ -3,7 +3,6 @@ from pathlib import Path
 
 import dj_database_url
 from configurations import Configuration
-from corsheaders.defaults import default_headers
 
 from scpca_portal.strtobool import strtobool
 
@@ -35,7 +34,7 @@ class Common(Configuration):
 
     # https://docs.djangoproject.com/en/2.0/topics/http/middleware/
     MIDDLEWARE = (
-        "corsheaders.middleware.CorsMiddleware",
+        "scpca_portal.middleware.CorsMiddleware",
         "django.middleware.security.SecurityMiddleware",
         "django.contrib.sessions.middleware.SessionMiddleware",
         "django.middleware.common.CommonMiddleware",
@@ -199,7 +198,9 @@ class Common(Configuration):
     # CORS - unrestricted.
     CORS_ORIGIN_ALLOW_ALL = True
     API_KEY_HEADER = "api-key"
-    CORS_ALLOW_HEADERS = default_headers + (API_KEY_HEADER,)
+    SCPCA_HEADERS = "scpca-*"
+    # CORS_ALLOW_HEADERS is not set: django-cors-headers allows its default_headers, and
+    # scpca_portal.middleware.CorsMiddleware adds API_KEY_HEADER and any requested SCPCA_HEADERS.
 
     TERMS_AND_CONDITIONS = "PLACEHOLDER"
 
