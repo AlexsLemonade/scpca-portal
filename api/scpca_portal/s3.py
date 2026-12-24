@@ -56,14 +56,13 @@ def _remove_listed_directories(listed_objects: List[Dict]) -> List[Dict]:
 # TODO: list_bucket_objects and list_files_by_suffix should be combined.
 # See linked comment below for details on how to accomplish this:
 # https://github.com/AlexsLemonade/scpca-portal/pull/1554#issuecomment-3482924420
-def list_bucket_objects(excluded_key_substrings: List[str] = []) -> List[Dict]:
+def list_bucket_objects(bucket: str, excluded_key_substrings: List[str] = []) -> List[Dict]:
     """
-    Queries the aws s3api for all of the input bucket's objects
+    Queries the aws s3api for all of the passed bucket's objects
     and returns a list of dictionaries with properties of contained objects.
     """
     command_inputs = ["aws", "s3api", "list-objects", "--output", "json"]
 
-    bucket = settings.AWS_S3_INPUT_BUCKET_NAME
     prefix = ""
     if "/" in bucket:
         bucket, prefix = bucket.split("/", 1)

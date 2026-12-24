@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.core.management import call_command
-from django.test import TestCase, override_settings, tag
+from django.test import TestCase, tag
 
 from scpca_portal import s3
 from scpca_portal.config.local import Local
@@ -22,7 +22,7 @@ class TestS3(TestCase):
     @patch("subprocess.run")
     def test_list_bucket_command_test_config(self, mock_run, _):
         """The test bucket has a prefix and is public."""
-        s3.list_bucket_objects()
+        s3.list_bucket_objects(settings.AWS_S3_INPUT_BUCKET_NAME)
 
         expected_command_inputs = [
             "aws",
@@ -43,10 +43,9 @@ class TestS3(TestCase):
     @tag("list_bucket_objects")
     @patch("json.loads")
     @patch("subprocess.run")
-    @override_settings(AWS_S3_INPUT_BUCKET_NAME=Local.AWS_S3_INPUT_BUCKET_NAME)
     def test_list_bucket_command_local_config(self, mock_run, _):
         """The local and cloud bucket has no prefix and is private."""
-        s3.list_bucket_objects()
+        s3.list_bucket_objects(Local.AWS_S3_INPUT_BUCKET_NAME)
 
         expected_command_inputs = [
             "aws",
@@ -98,14 +97,14 @@ class TestS3(TestCase):
                 "hash": "18b6f91cc17f5524d1aae7ba8dff6e71",
             },
         ]
-        actual_output = s3.list_bucket_objects()
+        actual_output = s3.list_bucket_objects(settings.AWS_S3_INPUT_BUCKET_NAME)
 
         mock_run.assert_called_once()
         self.assertListEqual(actual_output, expected_output)
 
     @tag("list_bucket_objects")
     def test_list_test_inputs(self):
-        actual_objects = s3.list_bucket_objects()
+        actual_objects = s3.list_bucket_objects(settings.AWS_S3_INPUT_BUCKET_NAME)
 
         # assert total number of files
         TOTAL_OBJECTS = 118
