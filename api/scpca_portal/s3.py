@@ -161,14 +161,14 @@ def check_file_exists(bucket: str, key: str) -> bool:
     return True
 
 
-def download_files(original_files: QuerySet[OriginalFile]) -> bool:
+def download_files(bucket: str, original_files: QuerySet[OriginalFile]) -> bool:
     """Download all passed data file paths which have not previously been downloaded.'"""
 
     # NOTE: AWS Sync does one iteration per include flag.
     # This causes a tremendous slowdown when trying to sync a long list of specific files.
     # In order to overcome this we should sync once
     # per project folder's immediate child subdirectory or file.
-    bucket_path = Path(settings.AWS_S3_INPUT_BUCKET_NAME)
+    bucket_path = Path(bucket)
     for download_dir, download_paths in OriginalFile.get_download_paths(original_files).items():
         command_parts = [
             "aws",

@@ -177,7 +177,10 @@ class ComputedFile(CommonDataAttributes, TimestampedModel):
 
         dataset_original_files = dataset.original_files
         for project in dataset.projects:
-            s3.download_files(dataset_original_files.filter(project_id=project.scpca_id))
+            s3.download_files(
+                settings.AWS_S3_INPUT_BUCKET_NAME,
+                dataset_original_files.filter(project_id=project.scpca_id),
+            )
             if dataset.is_locked:
                 raise DatasetLockedProjectError(dataset)
 
